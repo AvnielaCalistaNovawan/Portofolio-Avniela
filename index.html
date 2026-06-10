@@ -297,7 +297,7 @@ body.chov #cdot  { width:6px; height:6px; background:#888; }
   gap: 24px;
   align-items: center;
   align-self: start;
-  padding: 80px 64px 32px;
+  padding: 40px 64px 32px;
   position: relative; z-index: 2;
 }
 
@@ -787,10 +787,10 @@ body.chov #cdot  { width:6px; height:6px; background:#888; }
 .a-body strong { color:#111; font-weight:700; }
 .a-body em { color:#777; font-style:italic; }
 
-/* ── TAGS CELL — redesigned as skill grid ── */
+/* ── TAGS CELL — redesigned as skill cards ── */
 .ab-tags-cell {
   grid-column:6/10; grid-row:3;
-  padding: 26px 26px 22px;
+  padding: 22px 22px 20px;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -928,6 +928,69 @@ body.chov #cdot  { width:6px; height:6px; background:#888; }
 .ab-tags-cell .a-tags, .ab-tags-cell .a-tag,
 .ab-tags-cell .ab-tags-label { display: none; }
 
+/* ── BIDANG KEAHLIAN — card visual approach (abu-abu/putih) ── */
+.abk-header {
+  margin-bottom: 14px;
+}
+.abk-label {
+  font-family: var(--mono); font-size: .58rem;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: #777; font-weight: 600;
+  display: flex; align-items: center; gap: 7px;
+}
+.abk-label::before {
+  content: ''; width: 14px; height: 1.5px;
+  background: #AAA; display: inline-block;
+}
+.abk-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+}
+.abk-card {
+  background: #F4F4F4;
+  border: 1px solid #E4E4E4;
+  border-radius: 14px;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background .3s, border-color .3s, transform .3s var(--spring), box-shadow .3s;
+  cursor: default;
+}
+.abk-card:hover {
+  background: #111;
+  border-color: #111;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.15);
+}
+.abk-card:hover .abk-card-name { color: #fff; }
+.abk-card:hover .abk-card-desc { color: rgba(255,255,255,.6); }
+.abk-card:hover .abk-card-icon { filter: grayscale(1) brightness(10); }
+.abk-card-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: filter .3s;
+}
+.abk-card-name {
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: .98rem;
+  color: #111;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  transition: color .3s;
+}
+.abk-card-desc {
+  font-family: var(--body);
+  font-size: .82rem;
+  color: #555;
+  line-height: 1.55;
+  font-weight: 500;
+  transition: color .3s;
+}
+
 
 /* ── STAT CELL ── */
 .ab-stat-big {
@@ -1009,7 +1072,7 @@ body.chov #cdot  { width:6px; height:6px; background:#888; }
 }
 
 /* ═══════════════════════════════════════════════════
-   SKILLS SECTION — REVISED: Compact, airy, no bars
+   SKILLS SECTION — Grid 2 kolom
 ═══════════════════════════════════════════════════ */
 #skills {
   padding:80px 56px;
@@ -1028,10 +1091,6 @@ body.chov #cdot  { width:6px; height:6px; background:#888; }
 .sk-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px; }
 .sk-sub { font-size:.95rem; color:#444; line-height:1.8; max-width:280px; text-align:right; font-weight:500; }
 
-/* ── NEW LAYOUT: two-column split ──
-   Left: discipline list (6 items, full text, airy)
-   Right: tool cloud + stat strip
-*/
 .sk-grid {
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1137,9 +1196,21 @@ body.chov #cdot  { width:6px; height:6px; background:#888; }
   color:#555; margin-top:6px; font-weight:600;
 }
 
-/* legacy .skc kept for JS tilt hook, visually inert */
 .skc { display:none; }
 .sk-bw, .sk-b, .sk-pct, .sk-tools, .sk-tool, .sk-icon, .sk-ctitle, .sk-csub { display:none; }
+
+@media(max-width:1024px){
+  .sk-grid { grid-template-columns:1fr; }
+  .sk-right { border-top:1px solid rgba(0,0,0,.08); }
+}
+@media(max-width:768px){
+  #skills { padding:64px 24px; }
+  .sk-head { flex-direction:column; align-items:flex-start; gap:16px; }
+  .sk-sub { text-align:left; }
+  .sk-stats-cell { flex-direction:column; gap:16px; }
+  .sk-stat { border-right:none; border-bottom:1px solid rgba(0,0,0,.08); padding-bottom:16px; }
+  .sk-stat:last-child { border-bottom:none; }
+}
 
 /* ═══════════════════════════════════════════════════
    WORKS SECTION — BENTO GRID ASIMETRIS
@@ -2164,7 +2235,7 @@ footer {
       <div class="a-stag">01 — Tentang Saya</div>
       <h2 class="a-head">Desainer muda<br/><em>dengan ambisi</em><br/>yang besar.</h2>
     </div>
-    <p class="ab-title-intro">Halo! Aku <strong>Avniela</strong> — siswa Software Engineering SMKN 3 Jember yang percaya desain luar biasa bukan soal nama institusi, tapi seberapa keras kamu berlatih dan seberapa dalam kamu mencintai karyamu.</p>
+    <p class="ab-title-intro">Percaya bahwa desain luar biasa bukan soal nama institusi — tapi seberapa keras kamu berlatih dan seberapa dalam kamu mencintai setiap piksel yang kamu buat.</p>
   </div>
 
   <!-- ② IMAGE — kiri, sangat dominan -->
@@ -2175,57 +2246,43 @@ footer {
 
   <!-- ③ BIO — tengah atas -->
   <div class="ab-cell ab-bio-cell au">
-    <div class="ab-bio-label">Halo, aku Avniela</div>
-    <p class="a-body">Siswa <strong>Software Engineering di SMKN 3 Jember</strong>. Mungkin nama sekolahku terdengar biasa — tapi passion-ku untuk desain dan teknologi sama sekali <em>tidak biasa</em>.</p>
-    <p class="a-body" style="margin-top:12px">Aku bisa duduk berjam-jam di depan layar bukan karena terpaksa, tapi karena <strong>mencintai setiap piksel yang kubuat</strong>. Desain bukan soal estetika saja — ini soal bagaimana pengalaman membuat orang <em>merasa</em>.</p>
+    <div class="ab-bio-label">Tentang saya</div>
+    <p class="a-body">Siswa <strong>Software Engineering di SMKN 3 Jember</strong> dengan ketertarikan mendalam pada desain dan teknologi. Passion-ku untuk menciptakan pengalaman digital yang bermakna bukan sekadar hobi — ini adalah <em>cara aku berpikir</em>.</p>
+    <p class="a-body" style="margin-top:12px">Aku bisa duduk berjam-jam di depan layar karena <strong>mencintai setiap piksel yang kubuat</strong>. Desain bukan hanya soal estetika — ini soal bagaimana pengalaman membuat orang <em>merasa dan bertindak</em>.</p>
   </div>
 
-  <!-- ④ TAGS — tengah bawah (SKILL GRID) -->
+  <!-- ④ BIDANG KEAHLIAN — konsep card visual -->
   <div class="ab-cell ab-tags-cell au">
-    <div class="sk-cell-header">
-      <span class="sk-cell-label">Bidang Keahlian</span>
-      <span class="sk-cell-count">4 Core Skills</span>
+    <div class="abk-header">
+      <span class="abk-label">Bidang Keahlian</span>
     </div>
-    <div class="sk-grid">
-      <div class="sk-item">
-        <span class="sk-item-icon">🎨</span>
-        <div class="sk-item-text">
-          <span class="sk-item-name">UI/UX Design</span>
-          <span class="sk-item-sub">Figma · Adobe XD</span>
-        </div>
-        <div class="sk-item-bar"></div>
+
+    <div class="abk-cards">
+
+      <div class="abk-card">
+        <div class="abk-card-icon">🎨</div>
+        <div class="abk-card-name">UI/UX Design</div>
+        <div class="abk-card-desc">Merancang antarmuka yang intuitif dan berpusat pada pengguna</div>
       </div>
-      <div class="sk-item">
-        <span class="sk-item-icon">⚡</span>
-        <div class="sk-item-text">
-          <span class="sk-item-name">Frontend Dev</span>
-          <span class="sk-item-sub">HTML · CSS · JS</span>
-        </div>
-        <div class="sk-item-bar"></div>
+
+      <div class="abk-card">
+        <div class="abk-card-icon">⚡</div>
+        <div class="abk-card-name">Frontend Dev</div>
+        <div class="abk-card-desc">Mewujudkan desain menjadi kode yang hidup di browser</div>
       </div>
-      <div class="sk-item">
-        <span class="sk-item-icon">🔍</span>
-        <div class="sk-item-text">
-          <span class="sk-item-name">Visual Analysis</span>
-          <span class="sk-item-sub">Audit · Research</span>
-        </div>
-        <div class="sk-item-bar"></div>
+
+      <div class="abk-card">
+        <div class="abk-card-icon">🔍</div>
+        <div class="abk-card-name">Visual Analysis</div>
+        <div class="abk-card-desc">Mengaudit dan mengevaluasi kualitas visual secara kritis</div>
       </div>
-      <div class="sk-item">
-        <span class="sk-item-icon">✅</span>
-        <div class="sk-item-text">
-          <span class="sk-item-name">Quality Assurance</span>
-          <span class="sk-item-sub">Testing · Review</span>
-        </div>
-        <div class="sk-item-bar"></div>
+
+      <div class="abk-card">
+        <div class="abk-card-icon">✅</div>
+        <div class="abk-card-name">Quality Assurance</div>
+        <div class="abk-card-desc">Memastikan setiap detail produk berjalan sempurna</div>
       </div>
-    </div>
-    <div class="sk-location">
-      <div class="sk-location-left">
-        <span class="sk-location-dot"></span>
-        Jember, East Java, ID
-      </div>
-      <span class="sk-location-right">Open to Remote</span>
+
     </div>
   </div>
 
@@ -2248,12 +2305,7 @@ footer {
     </div>
   </div>
 
-  <!-- ⑥ QUOTE — kanan bawah, gelap, tinggi -->
-  <div class="ab-cell ab-quote-cell au">
-    <div class="ab-quote-mark">"</div>
-    <div class="ab-quote-text">Talent wins games, but passion and relentless practice wins everything — termasuk hati para klien.</div>
-    <span class="ab-quote-cite">— Filosofi desainku</span>
-  </div>
+
 
   <!-- ⑦ AVAILABILITY strip — bawah tengah -->
   <div class="ab-cell ab-tags-strip-cell al">
@@ -2389,7 +2441,6 @@ footer {
 
     <!-- RIGHT: tool cloud + stats -->
     <div class="sk-right">
-      <!-- Tool cloud -->
       <div class="sk-tools-cell">
         <div class="sk-tools-label">Tools &amp; Technologies</div>
         <div class="sk-cloud">
@@ -2410,7 +2461,6 @@ footer {
           <span class="sk-chip">Trello</span>
         </div>
       </div>
-      <!-- Stats strip -->
       <div class="sk-stats-cell">
         <div class="sk-stat">
           <div class="sk-stat-num"><span class="count-num" data-count="15">0</span>+</div>
@@ -3076,7 +3126,27 @@ document.querySelectorAll('.btn-primary,.btn-secondary,.ncta,.fbtn').forEach(btn
   });
 });
 
-/* ════ FORM ════ */
+/* ════ SKILL ACCORDION ════ */
+function toggleAcc(trigger) {
+  const item = trigger.closest('.sk-acc-item');
+  const isOpen = item.classList.contains('open');
+  // tutup semua
+  document.querySelectorAll('.sk-acc-item').forEach(i => i.classList.remove('open'));
+  // buka yang diklik kecuali sudah terbuka
+  if (!isOpen) item.classList.add('open');
+}
+// Init bar widths dari CSS variable
+document.querySelectorAll('.sk-acc-bar').forEach(bar => {
+  const w = bar.style.getPropertyValue('--bar-w') || '0%';
+  bar.style.width = '0';
+  // animasi saat masuk viewport
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ bar.style.width = w; obs.disconnect(); }
+    });
+  }, { threshold: 0.2 });
+  obs.observe(bar);
+});
 function handleForm(e){
   e.preventDefault();
   const btn=e.target.querySelector('.fbtn');

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Avniela Calista Novawan — 3D Interactive Spatial Portfolio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -238,45 +238,103 @@
     }
 
     /* =========================================================================
-       MOBILE & TABLET RESPONSIVE ADJUSTMENTS
+       RESPONSIVE LAYER (HP · Tablet · Laptop · Landscape)
        ========================================================================= */
-    @media (max-width: 768px) {
-      .callout-pill {
-        font-size: 9.5px;
-        padding: 3px 8px;
-        gap: 3px;
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    body { -webkit-tap-highlight-color: transparent; }
+    button, a, .spatial-callout { touch-action: manipulation; }
+    #webgl-canvas, #loader-3d-canvas { touch-action: none; }
+
+    /* Modal tidak pernah lebih tinggi dari layar (HP landscape, address bar, dll) */
+    .fluid-modal-panel { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+
+    /* Label responsif: versi panjang vs pendek */
+    .lbl-short { display: none; }
+    .hud-btn, .dock-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .dock-ico { line-height: 1; }
+
+    #studio-dock { scrollbar-width: none; -ms-overflow-style: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+    #studio-dock::-webkit-scrollbar { display: none; }
+    #studio-hud {
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+      left: max(16px, env(safe-area-inset-left, 0px));
+      right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    /* ---------- Tablet (≤1024px) ---------- */
+    @media (max-width: 1024px) {
+      .callout-pill { font-size: 10px; padding: 3px 9px; }
+      .callout-stem { height: 9px; }
+    }
+
+    /* ---------- HP (≤640px) ---------- */
+    @media (max-width: 640px) {
+      /* Label 3D: hanya ikon agar tidak saling menumpuk */
+      .callout-pill { font-size: 15px; line-height: 1; padding: 6px 8px; gap: 0; }
+      .callout-pill .callout-text { display: none; }
+      .callout-stem { height: 7px; }
+      .callout-dot { width: 4px; height: 4px; }
+      .spatial-callout.is-visible { opacity: 0.95; }
+
+      /* HUD atas: tombol jadi ikon saja */
+      #studio-hud { top: calc(env(safe-area-inset-top, 0px) + 10px); left: 10px; right: 10px; flex-wrap: nowrap; gap: 6px; }
+      #studio-hud .hud-btn { padding: 8px 11px; font-size: 14px; }
+      #studio-hud .hud-label { display: none; }
+      #studio-hud > button:first-child { padding: 8px 12px; font-size: 12px; }
+
+      /* Dock bawah: ikon di atas, label pendek di bawah */
+      #studio-dock {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+        padding: 6px 8px; gap: 2px; max-width: 96vw; border-radius: 22px;
       }
-      .callout-stem {
-        height: 7px;
+      #studio-dock .dock-btn {
+        flex-direction: column; gap: 2px; padding: 6px 8px; min-width: 46px;
+        font-size: 10px; border-radius: 14px; justify-content: center;
       }
-      .callout-dot {
-        width: 4.5px;
-        height: 4.5px;
-      }
+      #studio-dock .dock-ico { font-size: 17px; }
+      .lbl-full { display: none; }
+      .lbl-short { display: inline; }
+
+      /* Kontrol buku: 3 baris rapi di atas dock */
       #book-controls {
-        bottom: 62px !important;
-        padding: 6px 10px !important;
-        border-radius: 18px !important;
-        gap: 4px !important;
-        width: 94vw;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) !important;
+        width: 95vw; max-width: 95vw;
+        padding: 8px !important; border-radius: 18px !important; gap: 6px !important;
       }
-      #book-controls button {
-        font-size: 10px !important;
-        padding: 4px 8px !important;
-      }
-      #book-page-indicator {
-        font-size: 10px !important;
-        width: 100%;
-        text-align: center;
-        order: -1;
-        margin-bottom: 2px;
-      }
+      #book-page-indicator { order: -1; width: 100%; text-align: center; font-size: 10.5px !important; margin: 0 0 2px !important; padding: 0 !important; }
+      #book-controls button { font-size: 11px !important; padding: 7px 8px !important; text-align: center; justify-content: center; }
+      #book-controls .bc-primary { flex: 1 1 42%; }
+      #book-controls .bc-secondary { flex: 1 1 20%; padding-left: 4px !important; padding-right: 4px !important; }
+
+      /* Gelembung Mochi pindah ke atas agar tidak menutup dock/kontrol */
       #mochi-speech {
-        bottom: 72px;
-        left: 12px;
-        right: 12px;
-        max-width: none;
+        top: calc(env(safe-area-inset-top, 0px) + 60px);
+        bottom: auto; left: 12px; right: 12px; max-width: none;
       }
+
+      /* Intro: ruang untuk panggung 3D lebih besar */
+      #opening-overlay > div:first-child { padding-top: max(1rem, env(safe-area-inset-top, 0px)); }
+    }
+
+    /* ---------- HP landscape / layar pendek ---------- */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .callout-pill { font-size: 14px; padding: 5px 8px; gap: 0; }
+      .callout-pill .callout-text { display: none; }
+      #studio-hud { top: 8px; }
+      #studio-hud .hud-label { display: none; }
+      #studio-hud .hud-btn { padding: 6px 10px; }
+      #studio-dock { bottom: 6px; padding: 4px 8px; }
+      #studio-dock .dock-btn { padding: 5px 10px; font-size: 11px; }
+      #book-controls { bottom: 52px !important; padding: 5px 10px !important; }
+      #mochi-speech { max-width: 260px; bottom: 56px; }
+      #opening-overlay .opening-tagline { display: none; }
+      #opening-overlay .opening-dock-inner { padding-top: 8px; padding-bottom: 8px; }
     }
   </style>
 </head>
@@ -305,10 +363,10 @@
     <div class="flex items-center justify-between p-4 md:px-9 md:pt-7">
       <div class="px-3.5 py-1.5 rounded-full bg-[#FAF7F0]/90 text-[#1C1917] border border-black/10 shadow-sm text-[11px] font-mono-tech flex items-center gap-2 backdrop-blur-md">
         <span class="w-2 h-2 rounded-full bg-[#B86B35] animate-pulse"></span>
-        <span>STUDIO ARCHIVE · JEMBER, INDONESIA</span>
+        <span class="hidden sm:inline">STUDIO ARCHIVE · JEMBER, INDONESIA</span><span class="sm:hidden">STUDIO ARCHIVE</span>
       </div>
       <div class="flex items-center gap-2 pointer-events-auto">
-        <span id="opening-clock" class="font-mono-tech text-[11px] px-3.5 py-1.5 rounded-full bg-[#FAF7F0]/90 text-[#1C1917] border border-black/10 shadow-sm backdrop-blur-md">00:00 / 00:04</span>
+        <span id="opening-clock" class="hidden sm:inline-block font-mono-tech text-[11px] px-3.5 py-1.5 rounded-full bg-[#FAF7F0]/90 text-[#1C1917] border border-black/10 shadow-sm backdrop-blur-md">00:00 / 00:04</span>
         <button onclick="skipOpeningIntro()" class="px-4 py-1.5 rounded-full bg-[#FAF7F0]/90 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FAF7F0] border border-black/10 shadow-sm text-[11px] font-mono-tech font-semibold transition flex items-center gap-1.5 backdrop-blur-md cursor-pointer">
           <span>Lewati</span>
           <span>➔</span>
@@ -317,13 +375,13 @@
     </div>
 
     <!-- Bottom Editorial Dock Bar -->
-    <div class="w-full bg-[#FAF7F0] text-[#1C1917] border-t border-black/10 shadow-[0_-12px_40px_rgba(28,25,23,0.08)] pointer-events-auto relative">
+    <div class="w-full bg-[#FAF7F0] text-[#1C1917] border-t border-black/10 shadow-[0_-12px_40px_rgba(28,25,23,0.08)] pointer-events-auto relative" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
       <!-- Subtle Showreel Progress Strip -->
       <div class="w-full h-1 bg-black/5 overflow-hidden">
         <div id="opening-progress" class="h-full bg-[#B86B35] transition-all duration-100" style="width: 0%"></div>
       </div>
 
-      <div class="max-w-7xl mx-auto px-5 md:px-10 py-4 md:py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <div class="opening-dock-inner max-w-7xl mx-auto px-5 md:px-10 py-3 md:py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
         <!-- Left: Name & Tagline -->
         <div>
           <p class="font-mono-tech text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#B86B35] font-semibold">
@@ -332,13 +390,14 @@
           <h2 class="font-editorial text-2xl sm:text-3xl md:text-4xl font-medium text-[#1C1917] tracking-tight mt-0.5">
             Avniela Calista <span class="italic text-[#B86B35]">Novawan.</span>
           </h2>
-          <p class="text-xs md:text-sm text-[#57534E] mt-1">
+          <p class="sm:hidden text-[11px] text-[#57534E] mt-1">Software Engineering (RPL) · SMKN 3 Jember</p>
+          <p class="opening-tagline hidden sm:block text-xs md:text-sm text-[#57534E] mt-1">
             Final-year Software Engineering (RPL) at SMKN 3 Jember · 1st Place EPIM-TI Web Programming · National English Gold Medalist
           </p>
         </div>
 
         <!-- Right: Location Badges & Primary Enter CTA -->
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
           <span class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F3EFE6] border border-black/10 text-xs font-medium text-[#1C1917]">
             <span>📍</span>
             <span>Jember, ID</span>
@@ -347,7 +406,7 @@
             <span>💻</span>
             <span>Full-Stack &amp; UI/UX</span>
           </span>
-          <button onclick="skipOpeningIntro()" class="px-6 py-2.5 rounded-full bg-[#1C1917] hover:bg-[#B86B35] text-[#FAF7F0] text-xs font-semibold tracking-wide shadow-md transition flex items-center gap-2 cursor-pointer">
+          <button onclick="skipOpeningIntro()" class="flex-1 sm:flex-none justify-center px-6 py-2.5 rounded-full bg-[#1C1917] hover:bg-[#B86B35] text-[#FAF7F0] text-xs font-semibold tracking-wide shadow-md transition flex items-center gap-2 cursor-pointer">
             <span>Masuk Studio</span>
             <span>➔</span>
           </button>
@@ -369,18 +428,10 @@
 
     <!-- Right Controls -->
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-      <button onclick="replayOpeningIntro()" class="px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)">
-        🎬 Showreel
-      </button>
-      <button onclick="toggleCallouts()" id="btn-toggle-callouts" class="px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--accent); color: var(--text-primary)">
-        🏷️ Sembunyikan Label
-      </button>
-      <button onclick="toggleAutoOrbit()" id="btn-orbit" class="px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)">
-        🧭 Jelajah
-      </button>
-      <button onclick="toggleNightMode()" id="btn-night-mode" class="px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)">
-        🌙 Malam
-      </button>
+      <button onclick="replayOpeningIntro()" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)" aria-label="Showreel" title="Showreel"><span>🎬</span><span class="hud-label">Showreel</span></button>
+      <button onclick="toggleCallouts()" id="btn-toggle-callouts" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--accent); color: var(--text-primary)" aria-label="Label" title="Label"><span>🏷️</span><span class="hud-label">Sembunyikan Label</span></button>
+      <button onclick="toggleAutoOrbit()" id="btn-orbit" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)" aria-label="Jelajah" title="Jelajah"><span>🧭</span><span class="hud-label">Jelajah</span></button>
+      <button onclick="toggleNightMode()" id="btn-night-mode" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)" aria-label="Mode malam" title="Siang / Malam"><span>🌙</span><span class="hud-label">Malam</span></button>
     </div>
   </div>
 
@@ -390,7 +441,7 @@
   <div id="callouts-container" class="opacity-0 transition-opacity duration-500">
     <div id="callout-book" onclick="triggerObjectClickMotion('book'); enterBookMode(1)" class="spatial-callout">
       <div class="callout-pill">
-        <span>📖</span><span>Buka Buku Portofolio (8 Hal)</span>
+        <span>📖</span><span class="callout-text">Buka Buku Portofolio (8 Hal)</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -398,7 +449,7 @@
 
     <div id="callout-monitor" onclick="triggerObjectClickMotion('monitor'); openWorksDrawer()" class="spatial-callout">
       <div class="callout-pill">
-        <span>💻</span><span>Karya &amp; Video Demo Proyek</span>
+        <span>💻</span><span class="callout-text">Karya &amp; Video Demo Proyek</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -406,7 +457,7 @@
 
     <div id="callout-trophy" onclick="triggerObjectClickMotion('trophy'); openAwardsModal()" class="spatial-callout">
       <div class="callout-pill">
-        <span>🏆</span><span>Piala &amp; Galeri Sertifikat Asli</span>
+        <span>🏆</span><span class="callout-text">Piala &amp; Galeri Sertifikat Asli</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -414,7 +465,7 @@
 
     <div id="callout-camera" onclick="triggerObjectClickMotion('camera'); openCameraModal()" class="spatial-callout">
       <div class="callout-pill">
-        <span>📸</span><span>Jepret Foto Polaroid Studio</span>
+        <span>📸</span><span class="callout-text">Jepret Foto Polaroid Studio</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -422,7 +473,7 @@
 
     <div id="callout-swatch" onclick="triggerObjectClickMotion('swatch'); openSkillsDrawer()" class="spatial-callout">
       <div class="callout-pill">
-        <span>🎨</span><span>Keahlian Teknis &amp; AI Workflow</span>
+        <span>🎨</span><span class="callout-text">Keahlian Teknis &amp; AI Workflow</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -430,7 +481,7 @@
 
     <div id="callout-mochi" onclick="triggerObjectClickMotion('mochi'); triggerMascotGreeting('Hai! Aku Mochi. Klik buku di meja untuk baca CV & prestasi Avniela ya! 🐾', true)" class="spatial-callout">
       <div class="callout-pill">
-        <span>🐾</span><span>Sapa Mochi!</span>
+        <span>🐾</span><span class="callout-text">Sapa Mochi!</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -438,7 +489,7 @@
 
     <div id="callout-lamp" onclick="triggerObjectClickMotion('lamp'); toggleNightMode()" class="spatial-callout">
       <div class="callout-pill">
-        <span>💡</span><span>Lampu Studio (Siang / Malam)</span>
+        <span>💡</span><span class="callout-text">Lampu Studio (Siang / Malam)</span>
       </div>
       <div class="callout-stem"></div>
       <div class="callout-dot"></div>
@@ -462,24 +513,24 @@
   <!-- =================================================================== -->
   <!-- 5. FLOATING BOOK READING CONTROLLER BAR (ACTIVE IN BOOK MODE) -->
   <div id="book-controls" class="fixed bottom-[66px] left-1/2 -translate-x-1/2 z-30 hidden flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3.5 py-2 rounded-3xl border shadow-2xl backdrop-blur-xl max-w-[96vw]" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)">
-    <button onclick="prevBookSheet()" class="px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
+    <button onclick="prevBookSheet()" class="bc-primary px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
       ← Sebelumnya
     </button>
     <span id="book-page-indicator" class="font-mono-tech text-[11px] sm:text-xs px-2 font-bold">Halaman 1–2 · Profil &amp; Proyek</span>
-    <button onclick="nextBookSheet()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition cursor-pointer hover:opacity-95" style="background-color: var(--accent)">
+    <button onclick="nextBookSheet()" class="bc-primary px-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm transition cursor-pointer hover:opacity-95" style="background-color: var(--accent)">
       Berikutnya →
     </button>
-    <button onclick="toggleBookZoom()" id="btn-book-zoom" class="px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
-      🔍 Zoom 1.4x
+    <button onclick="toggleBookZoom()" id="btn-book-zoom" class="bc-secondary px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
+      🔍 <span class="lbl-full">Zoom 1.4x</span><span class="lbl-short">Zoom</span>
     </button>
-    <button onclick="openReaderOverlay()" class="px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
-      📄 Mode Baca HD
+    <button onclick="openReaderOverlay()" class="bc-secondary px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
+      📄 <span class="lbl-full">Mode Baca HD</span><span class="lbl-short">Baca</span>
     </button>
-    <button onclick="document.getElementById('portrait-upload-input').click()" class="px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
-      🖼️ Pasang Fotomu
+    <button onclick="document.getElementById('portrait-upload-input').click()" class="bc-secondary px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
+      🖼️ <span class="lbl-full">Pasang Fotomu</span><span class="lbl-short">Foto</span>
     </button>
-    <button onclick="exitBookMode()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-black/10 hover:bg-black/20 transition cursor-pointer">
-      ✕ Tutup Buku
+    <button onclick="exitBookMode()" class="bc-secondary px-3 py-1.5 rounded-full text-xs font-semibold bg-black/10 hover:bg-black/20 transition cursor-pointer">
+      ✕ <span class="lbl-full">Tutup Buku</span><span class="lbl-short">Tutup</span>
     </button>
   </div>
   <input type="file" id="portrait-upload-input" accept="image/*" class="hidden" onchange="handlePortraitUpload(event)" />
@@ -487,34 +538,20 @@
   <!-- 7. BOTTOM INTERACTIVE STUDIO DOCK                                   -->
   <!-- =================================================================== -->
   <div id="studio-dock" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 max-w-[95vw] overflow-x-auto px-2.5 py-2 rounded-full border shadow-xl backdrop-blur-md flex items-center gap-1.5 opacity-0 pointer-events-none transition-opacity duration-500" style="background: var(--glass-bg); border-color: var(--glass-border)">
-    <button onclick="returnToOverview()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer">
-      🏠 Studio
-    </button>
-    <button onclick="enterBookMode()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap text-white transition cursor-pointer" style="background-color: var(--accent)">
-      📖 Buku 8 Hal
-    </button>
-    <button onclick="openWorksDrawer()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer">
-      💻 Karya &amp; Video
-    </button>
-    <button onclick="openAwardsModal()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer">
-      🏆 Prestasi &amp; Sertif
-    </button>
-    <button onclick="openSkillsDrawer()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer">
-      🎨 Keahlian &amp; Demo
-    </button>
-    <button onclick="openCameraModal()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer">
-      📸 Jepret Foto
-    </button>
-    <button onclick="openContactModal()" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer">
-      ✉️ Kontak
-    </button>
+    <button onclick="returnToOverview()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">🏠</span><span class="dock-lbl"><span class="lbl-full">Studio</span><span class="lbl-short">Studio</span></span></button>
+    <button onclick="enterBookMode()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap text-white transition cursor-pointer" style="background-color: var(--accent)"><span class="dock-ico">📖</span><span class="dock-lbl"><span class="lbl-full">Buku 8 Hal</span><span class="lbl-short">Buku</span></span></button>
+    <button onclick="openWorksDrawer()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">💻</span><span class="dock-lbl"><span class="lbl-full">Karya &amp; Video</span><span class="lbl-short">Karya</span></span></button>
+    <button onclick="openAwardsModal()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">🏆</span><span class="dock-lbl"><span class="lbl-full">Prestasi &amp; Sertif</span><span class="lbl-short">Prestasi</span></span></button>
+    <button onclick="openSkillsDrawer()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">🎨</span><span class="dock-lbl"><span class="lbl-full">Keahlian &amp; Demo</span><span class="lbl-short">Skill</span></span></button>
+    <button onclick="openCameraModal()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">📸</span><span class="dock-lbl"><span class="lbl-full">Jepret Foto</span><span class="lbl-short">Foto</span></span></button>
+    <button onclick="openContactModal()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">✉️</span><span class="dock-lbl"><span class="lbl-full">Kontak</span><span class="lbl-short">Kontak</span></span></button>
   </div>
 
   <!-- =================================================================== -->
   <!-- 8. WORKS & LIVE SHOWREEL DRAWER (WITH GITHUB LINKS & VIDEO DEMO)    -->
   <!-- =================================================================== -->
   <div id="works-drawer" class="fluid-overlay fixed inset-0 z-40 bg-black/40 flex justify-end" onclick="if(event.target===this) closeWorksDrawer()">
-    <div class="fluid-drawer-panel w-full max-w-xl h-full overflow-y-auto p-6 md:p-8 border-l shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
+    <div class="fluid-drawer-panel w-full max-w-xl h-full overflow-y-auto p-4 sm:p-6 md:p-8 border-l shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
       <div class="flex items-start justify-between pb-4 border-b" style="border-color: var(--glass-border)">
         <div>
           <span class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--accent)">SELECTED WORKS &amp; GITHUB REPOSITORIES</span>
@@ -627,7 +664,7 @@
   <!-- 9. SKILLS, RESEARCH & LIVE VIDEO DEMO DRAWER                        -->
   <!-- =================================================================== -->
   <div id="skills-drawer" class="fluid-overlay fixed inset-0 z-40 bg-black/40 flex justify-end" onclick="if(event.target===this) closeSkillsDrawer()">
-    <div class="fluid-drawer-panel w-full max-w-xl h-full overflow-y-auto p-6 md:p-8 border-l shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
+    <div class="fluid-drawer-panel w-full max-w-xl h-full overflow-y-auto p-4 sm:p-6 md:p-8 border-l shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
       <div class="flex items-start justify-between pb-4 border-b" style="border-color: var(--glass-border)">
         <div>
           <span class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--accent)">TECHNICAL STACK &amp; AI WORKFLOW SHOWCASE</span>
@@ -722,7 +759,7 @@
   <!-- 10. AWARDS & OFFICIAL CERTIFICATES GALLERY MODAL                    -->
   <!-- =================================================================== -->
   <div id="awards-modal" class="fluid-overlay fixed inset-0 z-40 bg-black/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeAwardsModal()">
-    <div class="fluid-modal-panel w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 md:p-8 border shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
+    <div class="fluid-modal-panel w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-4 sm:p-6 md:p-8 border shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
       <div class="flex items-start justify-between pb-4 border-b" style="border-color: var(--glass-border)">
         <div>
           <span class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--accent)">HONORS, AWARDS &amp; VERIFIED CERTIFICATES</span>
@@ -918,7 +955,7 @@
   <!-- 12. CONTACT & CREDENTIALS MODAL                                     -->
   <!-- =================================================================== -->
   <div id="contact-modal" class="fluid-overlay fixed inset-0 z-40 bg-black/45 flex items-center justify-center p-4" onclick="if(event.target===this) closeContactModal()">
-    <div class="fluid-modal-panel w-full max-w-lg rounded-3xl p-6 md:p-8 border shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
+    <div class="fluid-modal-panel w-full max-w-lg rounded-3xl p-4 sm:p-6 md:p-8 border shadow-2xl" style="background: var(--bg-elevated); border-color: var(--glass-border); color: var(--text-primary)">
       <div class="flex items-start justify-between pb-4 border-b" style="border-color: var(--glass-border)">
         <div>
           <span class="font-mono-tech text-[10px] uppercase tracking-widest" style="color: var(--accent)">CONNECT &amp; ACADEMIC CREDENTIALS</span>
@@ -1076,9 +1113,68 @@
     camera.position.set(0, 3.15, 6.4);
     const cameraTarget = new THREE.Vector3(0, 0.55, -0.1);
 
+const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    // FOV lebih lebar di layar portrait agar meja tetap muat
+    function viewFov() {
+      return (window.innerWidth / window.innerHeight) < 1 ? 46 : 36;
+    }
+
+    // Faktor jarak kamera supaya lebar `neededWidth` (unit dunia) selalu muat di layar
+    function fitK(neededWidth, dist, maxK = 3.4) {
+      const vf = THREE.MathUtils.degToRad(viewFov());
+      const visW = 2 * Math.tan(vf / 2) * dist * (window.innerWidth / window.innerHeight);
+      return Math.max(1, Math.min(maxK, neededWidth / visW));
+    }
+
+    // Semua "pose" kamera: target + offset dari target + lebar objek yang harus terlihat.
+    // Di desktop (k = 1) nilainya identik dengan pose asli.
+    const VIEW_DEFS = {
+      overview: { target: [0, 0.55, -0.1],     offset: [0, 2.6, 6.5],     width: 6.8 },
+      book:     { target: [-0.15, 0.08, 0.42], offset: [0, 3.27, 1.63],   width: 3.5 },
+      works:    { target: [-0.25, 1.05, -1.32],offset: [0, 0.8, 3.67],    width: 3.2 },
+      awards:   { target: [-2.2, 0.4, -0.82],  offset: [0.6, 1.7, 3.62],  width: 3.6 }
+    };
+
+    function getViewPose(name) {
+      const d = VIEW_DEFS[name];
+      const dist = Math.hypot(d.offset[0], d.offset[1], d.offset[2]);
+      const k = fitK(d.width, dist);
+      return {
+        k,
+        t: new THREE.Vector3(d.target[0], d.target[1], d.target[2]),
+        p: new THREE.Vector3(d.target[0] + d.offset[0] * k, d.target[1] + d.offset[1] * k, d.target[2] + d.offset[2] * k)
+      };
+    }
+
+    let currentView = 'overview';
+    let viewBaseX = 0;
+
+    function goToView(name, animate = true, duration = 1.0) {
+      currentView = name;
+      const { t, p } = getViewPose(name);
+      viewBaseX = p.x;
+      gsap.killTweensOf(camera.position);
+      gsap.killTweensOf(cameraTarget);
+      if (!animate) {
+        camera.position.copy(p);
+        cameraTarget.copy(t);
+        return;
+      }
+      gsap.to(cameraTarget, { x: t.x, y: t.y, z: t.z, duration, ease: 'power3.out' });
+      gsap.to(camera.position, { x: p.x, y: p.y, z: p.z, duration, ease: 'power3.out' });
+    }
+
+    function applyInitialCameraLayout() {
+      camera.fov = viewFov();
+      camera.updateProjectionMatrix();
+      goToView('overview', false);
+    }
+    applyInitialCameraLayout();
+
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_COARSE ? 1.75 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1092,7 +1188,7 @@
     const keyLight = new THREE.DirectionalLight('#FFF6E8', 1.25);
     keyLight.position.set(-4.8, 7.8, 5.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(IS_COARSE ? 1024 : 2048, IS_COARSE ? 1024 : 2048);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 24;
     keyLight.shadow.camera.left = -6.5;
@@ -2238,8 +2334,7 @@
       document.getElementById('book-controls').classList.add('flex');
       flipToSheet(sheetIdx);
 
-      gsap.to(cameraTarget, { x: -0.15, y: 0.08, z: 0.42, duration: 1.0, ease: 'power3.out' });
-      gsap.to(camera.position, { x: -0.15, y: 3.35, z: 2.05, duration: 1.0, ease: 'power3.out' });
+      goToView('book');
       triggerMascotGreeting('Seret halaman dengan mouse atau klik Berikutnya untuk membalik kertas buku! 📖', true);
     }
 
@@ -2463,8 +2558,7 @@
     function openWorksDrawer() {
       isWorkReelPlaying = true;
       document.getElementById('works-drawer').classList.add('is-active');
-      gsap.to(cameraTarget, { x: -0.25, y: 1.05, z: -1.32, duration: 0.9, ease: 'power3.out' });
-      gsap.to(camera.position, { x: -0.25, y: 1.85, z: 2.35, duration: 0.9, ease: 'power3.out' });
+      goToView('works', true, 0.9);
       triggerMascotGreeting('Video demo karya langsung jalan! Klik proyeknya untuk ganti tampilan monitor & animasinya 🖥️', false);
     }
 
@@ -2676,8 +2770,7 @@
     function openAwardsModal() {
       initCertificatePreviews();
       document.getElementById('awards-modal').classList.add('is-active');
-      gsap.to(cameraTarget, { x: -2.2, y: 0.4, z: -0.82, duration: 0.9, ease: 'power3.out' });
-      gsap.to(camera.position, { x: -1.6, y: 2.1, z: 2.8, duration: 0.9, ease: 'power3.out' });
+      goToView('awards', true, 0.9);
       triggerMascotGreeting('Klik "Ganti Foto" atau seret foto sertifikat aslimu langsung ke kartu — otomatis tersimpan permanen! 🏆', true);
     }
 
@@ -2824,6 +2917,11 @@
       window.__toastT = setTimeout(() => { box.style.opacity = '0'; }, 2800);
     }
 
+    function setHudBtn(id, icon, label) {
+      const b = document.getElementById(id);
+      if (b) b.innerHTML = `<span>${icon}</span><span class="hud-label">${label}</span>`;
+    }
+
     function toggleNightMode() {
       isNightMode = !isNightMode;
       document.body.classList.toggle('night-studio', isNightMode);
@@ -2833,14 +2931,14 @@
       hemiLight.intensity = isNightMode ? 0.3 : 0.92;
       deskLampSpotlight.intensity = isNightMode ? 3.4 : 0;
       lBulb.material.emissiveIntensity = isNightMode ? 2.2 : 0.35;
-      document.getElementById('btn-night-mode').textContent = isNightMode ? '☀️ Siang' : '🌙 Malam';
+      setHudBtn('btn-night-mode', isNightMode ? '☀️' : '🌙', isNightMode ? 'Siang' : 'Malam');
     }
 
     function toggleCallouts() {
       pinAllCallouts = !pinAllCallouts;
       const btn = document.getElementById('btn-toggle-callouts');
       if (btn) {
-        btn.textContent = pinAllCallouts ? '🏷️ Sembunyikan Label' : '🏷️ Tampilkan Label';
+        setHudBtn('btn-toggle-callouts', '🏷️', pinAllCallouts ? 'Sembunyikan Label' : 'Tampilkan Label');
         btn.style.borderColor = pinAllCallouts ? 'var(--accent)' : 'var(--glass-border)';
       }
     }
@@ -2850,7 +2948,7 @@
       const btn = document.getElementById('btn-orbit');
       if (btn) {
         btn.style.borderColor = isExploreMode ? 'var(--accent)' : 'var(--glass-border)';
-        btn.textContent = isExploreMode ? '⏸ Berhenti' : '🧭 Jelajah';
+        setHudBtn('btn-orbit', isExploreMode ? '⏸' : '🧭', isExploreMode ? 'Berhenti' : 'Jelajah');
       }
       if (!isExploreMode && !isBookMode) returnToOverview();
     }
@@ -2860,10 +2958,9 @@
       const btn = document.getElementById('btn-orbit');
       if (btn) {
         btn.style.borderColor = 'var(--glass-border)';
-        btn.textContent = '🧭 Jelajah';
+        setHudBtn('btn-orbit', '🧭', 'Jelajah');
       }
-      gsap.to(cameraTarget, { x: 0, y: 0.55, z: -0.1, duration: 1.0, ease: 'power3.out' });
-      gsap.to(camera.position, { x: 0, y: 3.15, z: 6.4, duration: 1.0, ease: 'power3.out' });
+      goToView('overview');
     }
 
     function triggerMascotGreeting(message, bounce = false) {
@@ -3083,8 +3180,14 @@
       const camZ = 9.6 - zoomApproach * 7.35 - pageDive * 1.82;
       const targetY = 0.14 - zoomApproach * 0.05 - pageDive * 0.05;
 
-      camera.position.set(camX, camY, camZ);
+      const introK = fitK(3.4, 2.8, 4.0);
+      const sc = 1 + (introK - 1) * (0.3 + 0.7 * zoomApproach);
       cameraTarget.set(-0.15, targetY, 0.42);
+      camera.position.set(
+        cameraTarget.x + (camX - cameraTarget.x) * sc,
+        cameraTarget.y + (camY - cameraTarget.y) * sc,
+        cameraTarget.z + (camZ - cameraTarget.z) * sc
+      );
       camera.lookAt(cameraTarget);
 
       // Transisi cahaya hangat saat kamera menembus halaman menuju studio utama
@@ -3122,6 +3225,10 @@
     });
 
     window.addEventListener('pointerdown', (e) => {
+      // Tap di layar sentuh tidak memicu pointermove, jadi posisi diperbarui di sini
+      normalizedMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      normalizedMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycasterMouse.copy(normalizedMouse);
       if (isBookMode && e.target === canvas) {
         isDraggingBook = true;
         dragStartX = e.clientX;
@@ -3129,6 +3236,8 @@
     });
 
     window.addEventListener('pointerup', (e) => {
+      // Hilangkan status 'hover' tertinggal setelah jari diangkat
+      if (e.pointerType === 'touch') setTimeout(() => raycasterMouse.set(-99, -99), 80);
       if (isDraggingBook) {
         isDraggingBook = false;
         const delta = (dragStartX - e.clientX) / 260;
@@ -3235,11 +3344,14 @@
         animateOpeningStage(dt);
       } else if (isExploreMode && !isBookMode) {
         const orbitA = elapsed * 0.25;
-        camera.position.x = Math.sin(orbitA) * 6.0;
-        camera.position.z = Math.cos(orbitA) * 6.0;
+        const ok = fitK(VIEW_DEFS.overview.width, 7.0);
+        camera.position.x = Math.sin(orbitA) * 6.0 * ok;
+        camera.position.z = Math.cos(orbitA) * 6.0 * ok;
+        camera.position.y += (0.55 + 2.6 * ok - camera.position.y) * 0.05;
         camera.lookAt(cameraTarget);
       } else if (!isBookMode) {
-        camera.position.x += (normalizedMouse.x * 0.42 - camera.position.x) * 0.05;
+        const parallax = IS_COARSE ? 0 : 0.42;
+        camera.position.x += (viewBaseX + normalizedMouse.x * parallax - camera.position.x) * 0.05;
         camera.lookAt(cameraTarget);
       } else {
         camera.lookAt(cameraTarget);
@@ -3251,11 +3363,18 @@
       renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+    function handleMainResize() {
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.fov = viewFov();
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_COARSE ? 1.75 : 2));
+      renderer.setSize(w, h);
+      // Susun ulang pose kamera sesuai ukuran layar baru (kecuali saat intro / mode jelajah)
+      if (!isOpeningActive && !isExploreMode) goToView(currentView, false);
+    }
+    window.addEventListener('resize', handleMainResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleMainResize, 250));
 
     /* =========================================================================
        15. 3D MOCHI LETTER-CARRIER PRELOADER ENGINE ("Avniela.")
@@ -3268,14 +3387,14 @@
       }
 
       const lScene = new THREE.Scene();
-      const lCamera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
+      const lCamera = new THREE.PerspectiveCamera((window.innerWidth / window.innerHeight) < 1 ? 42 : 34, window.innerWidth / window.innerHeight, 0.1, 140);
       lCamera.position.set(0, 1.35, 8.2);
       const lCamLookAt = new THREE.Vector3(0, 0.45, 0);
       lCamera.lookAt(lCamLookAt);
 
       const lRenderer = new THREE.WebGLRenderer({ canvas: lCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       lRenderer.setSize(window.innerWidth, window.innerHeight);
-      lRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      lRenderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_COARSE ? 1.75 : 2));
       lRenderer.shadowMap.enabled = true;
       lRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
       lRenderer.outputEncoding = THREE.sRGBEncoding;
@@ -3289,7 +3408,7 @@
       const lKey = new THREE.DirectionalLight('#FFFDF9', 1.28);
       lKey.position.set(-4.2, 7.5, 5.5);
       lKey.castShadow = true;
-      lKey.shadow.mapSize.set(2048, 2048);
+      lKey.shadow.mapSize.set(IS_COARSE ? 1024 : 2048, IS_COARSE ? 1024 : 2048);
       lKey.shadow.camera.near = 1;
       lKey.shadow.camera.far = 22;
       lKey.shadow.camera.left = -6;
@@ -3631,6 +3750,7 @@
       function onLoaderResize() {
         if (!isRunning) return;
         lCamera.aspect = window.innerWidth / window.innerHeight;
+        lCamera.fov = lCamera.aspect < 1 ? 42 : 34;
         lCamera.updateProjectionMatrix();
         lRenderer.setSize(window.innerWidth, window.innerHeight);
       }
@@ -3669,7 +3789,9 @@
           }
         });
 
-        const dist = 8.2;
+        // Jarak kamera menyesuaikan lebar layar agar tulisan "Avniela." + Mochi selalu terlihat utuh
+        const lVf = THREE.MathUtils.degToRad(lCamera.fov);
+        const dist = Math.max(8.2, 7.6 / (2 * Math.tan(lVf / 2) * lCamera.aspect));
         const targetCamX = Math.sin(camYaw) * dist + normalizedMouse.x * 0.22;
         const targetCamY = 0.45 + Math.sin(camPitch) * dist;
         const targetCamZ = Math.cos(camYaw) * Math.cos(camPitch) * dist;

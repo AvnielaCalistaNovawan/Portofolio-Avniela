@@ -236,6 +236,48 @@
     #loader-3d-canvas:active {
       cursor: grabbing;
     }
+
+    /* =========================================================================
+       MOBILE & TABLET RESPONSIVE ADJUSTMENTS
+       ========================================================================= */
+    @media (max-width: 768px) {
+      .callout-pill {
+        font-size: 9.5px;
+        padding: 3px 8px;
+        gap: 3px;
+      }
+      .callout-stem {
+        height: 7px;
+      }
+      .callout-dot {
+        width: 4.5px;
+        height: 4.5px;
+      }
+      #book-controls {
+        bottom: 62px !important;
+        padding: 6px 10px !important;
+        border-radius: 18px !important;
+        gap: 4px !important;
+        width: 94vw;
+      }
+      #book-controls button {
+        font-size: 10px !important;
+        padding: 4px 8px !important;
+      }
+      #book-page-indicator {
+        font-size: 10px !important;
+        width: 100%;
+        text-align: center;
+        order: -1;
+        margin-bottom: 2px;
+      }
+      #mochi-speech {
+        bottom: 72px;
+        left: 12px;
+        right: 12px;
+        max-width: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3188,7 +3230,7 @@
         }
       });
 
-      
+
       if (isOpeningActive) {
         animateOpeningStage(dt);
       } else if (isExploreMode && !isBookMode) {

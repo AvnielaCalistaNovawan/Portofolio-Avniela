@@ -69,17 +69,32 @@
       z-index: 12;
       pointer-events: auto;
       cursor: pointer;
-      transform: translate(-50%, -100%);
+      transform: translate(-50%, -86%) scale(0.8);
       opacity: 0;
-      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
     .spatial-callout.is-visible {
-      opacity: 0.78;
+      opacity: 0.86;
+      pointer-events: auto;
+      transform: translate(-50%, -100%) scale(1);
     }
+    .spatial-callout.is-visible .callout-stem {
+      transform-origin: bottom center;
+      animation: stemGrow 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .callout-dot { position: relative; }
+    .callout-dot::after {
+      content: ''; position: absolute; inset: -3px; border-radius: 999px;
+      border: 1.5px solid rgba(184, 107, 53, 0.55);
+      animation: dotPing 1.9s ease-out infinite;
+    }
+    @keyframes stemGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes dotPing { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.8); opacity: 0; } }
 
     .spatial-callout.is-visible:hover {
       opacity: 1;
@@ -153,7 +168,7 @@
 
     .fluid-drawer-panel {
       transform: translateX(104%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .fluid-overlay.is-active .fluid-drawer-panel {
@@ -162,8 +177,8 @@
 
     .fluid-modal-panel {
       opacity: 0;
-      transform: translateY(20px) scale(0.96);
-      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(30px) scale(0.9);
+      transition: opacity 0.35s ease, transform 0.65s cubic-bezier(0.34, 1.42, 0.64, 1);
     }
 
     .fluid-overlay.is-active .fluid-modal-panel {
@@ -173,8 +188,8 @@
 
     .stagger-item {
       opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(20px) scale(0.97);
+      transition: opacity 0.4s ease, transform 0.65s cubic-bezier(0.34, 1.3, 0.64, 1);
     }
 
     .fluid-overlay.is-active .stagger-item:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.06s; }
@@ -182,6 +197,10 @@
     .fluid-overlay.is-active .stagger-item:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.18s; }
     .fluid-overlay.is-active .stagger-item:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.24s; }
     .fluid-overlay.is-active .stagger-item:nth-child(5) { opacity: 1; transform: none; transition-delay: 0.30s; }
+    .fluid-overlay.is-active .stagger-item:nth-child(6) { opacity: 1; transform: none; transition-delay: 0.36s; }
+    .fluid-overlay.is-active .stagger-item:nth-child(7) { opacity: 1; transform: none; transition-delay: 0.42s; }
+    .fluid-overlay.is-active .stagger-item:nth-child(8) { opacity: 1; transform: none; transition-delay: 0.48s; }
+    .fluid-overlay.is-active .stagger-item:nth-child(n+9) { opacity: 1; transform: none; transition-delay: 0.52s; }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 5px; }
@@ -267,6 +286,13 @@
       right: max(16px, env(safe-area-inset-right, 0px));
     }
 
+    /* Overlay intro: saat tidak aktif harus benar-benar tidak bisa diklik */
+    #opening-overlay { visibility: hidden; transition: opacity 0.7s ease, visibility 0s linear 0.7s; }
+    #opening-overlay.is-on { visibility: visible; transition: opacity 0.7s ease, visibility 0s; }
+
+    /* Label 3D yang sedang disembunyikan jangan menangkap klik */
+    .spatial-callout:not(.is-visible) { pointer-events: none; }
+
     /* ---------- Tablet (≤1024px) ---------- */
     @media (max-width: 1024px) {
       .callout-pill { font-size: 10px; padding: 3px 9px; }
@@ -312,12 +338,6 @@
       #book-controls .bc-primary { flex: 1 1 42%; }
       #book-controls .bc-secondary { flex: 1 1 20%; padding-left: 4px !important; padding-right: 4px !important; }
 
-      /* Gelembung Mochi pindah ke atas agar tidak menutup dock/kontrol */
-      #mochi-speech {
-        top: calc(env(safe-area-inset-top, 0px) + 60px);
-        bottom: auto; left: 12px; right: 12px; max-width: none;
-      }
-
       /* Intro: ruang untuk panggung 3D lebih besar */
       #opening-overlay > div:first-child { padding-top: max(1rem, env(safe-area-inset-top, 0px)); }
     }
@@ -332,9 +352,77 @@
       #studio-dock { bottom: 6px; padding: 4px 8px; }
       #studio-dock .dock-btn { padding: 5px 10px; font-size: 11px; }
       #book-controls { bottom: 52px !important; padding: 5px 10px !important; }
-      #mochi-speech { max-width: 260px; bottom: 56px; }
       #opening-overlay .opening-tagline { display: none; }
       #opening-overlay .opening-dock-inner { padding-top: 8px; padding-bottom: 8px; }
+    }
+
+    /* ---------- Mochi speech bubble: krem elegan, ringkas, mengikuti tema siang/malam ---------- */
+    #mochi-speech {
+      position: fixed; left: 0; top: 0; z-index: 70;
+      width: max-content; max-width: min(232px, calc(100vw - 24px));
+      pointer-events: none; will-change: transform;
+    }
+    #mochi-speech .mochi-bubble {
+      position: relative;
+      padding: 9px 13px 10px;
+      border-radius: 16px;
+      background: rgba(250, 247, 240, 0.94);
+      color: #1C1917;
+      border: 1px solid rgba(184, 107, 53, 0.28);
+      box-shadow: 0 10px 28px rgba(60, 40, 20, 0.14), 0 2px 6px rgba(60, 40, 20, 0.08);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      transform: scale(0.3) translateY(12px);
+      transform-origin: var(--tx, 50%) 100%;
+      transition: opacity 0.22s ease, transform 0.55s cubic-bezier(0.34, 1.6, 0.64, 1);
+    }
+    body.night-studio #mochi-speech .mochi-bubble {
+      background: rgba(34, 31, 28, 0.92); color: #F5F1E8;
+      border-color: rgba(226, 149, 90, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    #mochi-speech.is-open .mochi-bubble { opacity: 1; transform: scale(1) translateY(0); }
+    #mochi-speech:not(.is-open) .mochi-bubble { transition: opacity 0.18s ease, transform 0.25s cubic-bezier(0.5, 0, 0.75, 0); }
+    #mochi-speech .mochi-tail {
+      position: absolute; left: var(--tx, 50%); bottom: -8px; width: 16px; height: 9px;
+      transform: translateX(-50%);
+      background: rgba(184, 107, 53, 0.28);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    #mochi-speech .mochi-tail::after {
+      content: ''; position: absolute; inset: 0; top: -1px;
+      background: rgba(250, 247, 240, 0.97);
+      clip-path: polygon(1px 0, calc(100% - 1px) 0, 50% calc(100% - 1.5px));
+    }
+    body.night-studio #mochi-speech .mochi-tail { background: rgba(226, 149, 90, 0.35); }
+    body.night-studio #mochi-speech .mochi-tail::after { background: rgba(34, 31, 28, 0.97); }
+    #mochi-speech.no-tail .mochi-tail { display: none; }
+    #mochi-speech .mochi-head {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+      color: var(--accent); text-transform: uppercase;
+    }
+    #mochi-speech .mochi-avatar {
+      width: 17px; height: 17px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-size: 10px; flex: none;
+    }
+    #mochi-speech.is-talking .mochi-avatar { animation: avatarTalk 0.38s ease-in-out infinite; }
+    @keyframes avatarTalk { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18) rotate(-6deg); } }
+    #mochi-speech .mochi-body { position: relative; font-size: 12px; line-height: 1.5; }
+    #mochi-speech .mochi-ghost { visibility: hidden; display: block; }
+    #mochi-speech .mochi-typed { position: absolute; inset: 0; display: block; }
+    #mochi-speech .mochi-typing { position: absolute; left: 0; top: 4px; display: none; gap: 4px; }
+    #mochi-speech .mochi-typing.on { display: flex; }
+    #mochi-speech .mochi-typing i {
+      width: 6px; height: 6px; border-radius: 999px; background: var(--accent);
+      animation: typingDot 0.9s ease-in-out infinite;
+    }
+    #mochi-speech .mochi-typing i:nth-child(2) { animation-delay: 0.14s; }
+    #mochi-speech .mochi-typing i:nth-child(3) { animation-delay: 0.28s; }
+    @keyframes typingDot { 0%,60%,100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      #mochi-speech .mochi-bubble { transition: opacity 0.2s ease; transform: none; }
+      .callout-dot::after, #mochi-speech .mochi-typing i, #mochi-speech.is-talking .mochi-avatar { animation: none; }
     }
   </style>
 </head>
@@ -420,7 +508,7 @@
   <!-- =================================================================== -->
   <div id="studio-hud" class="fixed top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 opacity-0 pointer-events-none transition-opacity duration-500">
     <!-- Left Subtle Brand Pill -->
-    <button onclick="returnToOverview()" class="px-4 py-2 rounded-full border shadow-sm backdrop-blur-md flex items-center gap-2.5 transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)">
+    <button onclick="goHome()" class="px-4 py-2 rounded-full border shadow-sm backdrop-blur-md flex items-center gap-2.5 transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)">
       <span class="w-2 h-2 rounded-full" style="background-color: var(--accent)"></span>
       <span class="font-editorial font-semibold text-sm tracking-tight">Avniela’s Studio</span>
       <span class="hidden sm:inline font-mono-tech text-[10px] opacity-60">· Portfolio &amp; Archive</span>
@@ -479,7 +567,7 @@
       <div class="callout-dot"></div>
     </div>
 
-    <div id="callout-mochi" onclick="triggerObjectClickMotion('mochi'); triggerMascotGreeting('Hai! Aku Mochi. Klik buku di meja untuk baca CV & prestasi Avniela ya! 🐾', true)" class="spatial-callout">
+    <div id="callout-mochi" onclick="triggerObjectClickMotion('mochi'); triggerMascotGreeting(nextMochiLine(), true)" class="spatial-callout">
       <div class="callout-pill">
         <span>🐾</span><span class="callout-text">Sapa Mochi!</span>
       </div>
@@ -499,13 +587,16 @@
   <!-- =================================================================== -->
   <!-- 5. MOCHI COMPANION SPEECH BUBBLE                                    -->
   <!-- =================================================================== -->
-  <div id="mochi-speech" class="fixed bottom-20 right-4 md:right-6 z-20 max-w-xs p-3.5 rounded-2xl bg-[#1C1917]/92 text-[#FAF7F0] border border-white/15 shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none">
-    <div class="flex items-center gap-1.5 font-mono-tech text-[10px] tracking-wider text-[#E2A355] uppercase mb-1">
-      <span>✦ MOCHI · STUDIO COMPANION</span>
+  <div id="mochi-speech" role="status" aria-live="polite">
+    <div class="mochi-bubble">
+      <div class="mochi-head"><span class="mochi-avatar">🐾</span><span>Mochi · Studio Companion</span></div>
+      <div class="mochi-body">
+        <span class="mochi-ghost" id="mochi-speech-ghost"></span>
+        <span class="mochi-typed" id="mochi-speech-text"></span>
+        <span class="mochi-typing" id="mochi-typing"><i></i><i></i><i></i></span>
+      </div>
+      <span class="mochi-tail"></span>
     </div>
-    <p id="mochi-speech-text" class="text-xs leading-relaxed text-[#FAF7F0]/95">
-      Arahkan kursor ke objek di atas meja atau klik langsung untuk menjelajah!
-    </p>
   </div>
 
   <!-- =================================================================== -->
@@ -538,7 +629,7 @@
   <!-- 7. BOTTOM INTERACTIVE STUDIO DOCK                                   -->
   <!-- =================================================================== -->
   <div id="studio-dock" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 max-w-[95vw] overflow-x-auto px-2.5 py-2 rounded-full border shadow-xl backdrop-blur-md flex items-center gap-1.5 opacity-0 pointer-events-none transition-opacity duration-500" style="background: var(--glass-bg); border-color: var(--glass-border)">
-    <button onclick="returnToOverview()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">🏠</span><span class="dock-lbl"><span class="lbl-full">Studio</span><span class="lbl-short">Studio</span></span></button>
+    <button onclick="goHome()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">🏠</span><span class="dock-lbl"><span class="lbl-full">Studio</span><span class="lbl-short">Studio</span></span></button>
     <button onclick="enterBookMode()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap text-white transition cursor-pointer" style="background-color: var(--accent)"><span class="dock-ico">📖</span><span class="dock-lbl"><span class="lbl-full">Buku 8 Hal</span><span class="lbl-short">Buku</span></span></button>
     <button onclick="openWorksDrawer()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">💻</span><span class="dock-lbl"><span class="lbl-full">Karya &amp; Video</span><span class="lbl-short">Karya</span></span></button>
     <button onclick="openAwardsModal()" class="dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:bg-black/5 transition cursor-pointer"><span class="dock-ico">🏆</span><span class="dock-lbl"><span class="lbl-full">Prestasi &amp; Sertif</span><span class="lbl-short">Prestasi</span></span></button>
@@ -998,6 +1089,21 @@
     </div>
   </div>
 
+  <!-- =================================================================== -->
+  <!-- MODE BACA HD: halaman buku ditampilkan besar & tajam                 -->
+  <!-- =================================================================== -->
+  <div id="reader-overlay" class="fluid-overlay fixed inset-0 z-[65] bg-black/85 flex flex-col" onclick="if(event.target===this) closeReaderOverlay()">
+    <div class="flex items-center justify-between gap-2 px-3 sm:px-5 pb-2 text-white" style="padding-top: calc(env(safe-area-inset-top, 0px) + 10px)">
+      <span id="reader-title" class="font-mono-tech text-[11px] sm:text-xs font-semibold">Mode Baca HD</span>
+      <button onclick="closeReaderOverlay()" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">✕ Tutup</button>
+    </div>
+    <div id="reader-pages" class="flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 pb-3 flex flex-col md:flex-row md:items-center md:justify-center gap-3" onclick="if(event.target===this) closeReaderOverlay()"></div>
+    <div class="flex items-center justify-center gap-2 px-3 pt-2 text-white" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px)">
+      <button onclick="readerPrev()" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold transition cursor-pointer">← Sebelumnya</button>
+      <button onclick="readerNext()" class="px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer" style="background-color: var(--accent)">Berikutnya →</button>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1C1917] text-[#FAF7F0] text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
     Tersalin!
@@ -1139,7 +1245,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     function getViewPose(name) {
       const d = VIEW_DEFS[name];
       const dist = Math.hypot(d.offset[0], d.offset[1], d.offset[2]);
-      const k = fitK(d.width, dist);
+      let k = fitK(d.width, dist);
+      if (name === 'book' && typeof bookZoomed !== 'undefined' && bookZoomed) k = Math.max(0.45, k / 1.4);
       return {
         k,
         t: new THREE.Vector3(d.target[0], d.target[1], d.target[2]),
@@ -1161,8 +1268,9 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         cameraTarget.copy(t);
         return;
       }
-      gsap.to(cameraTarget, { x: t.x, y: t.y, z: t.z, duration, ease: 'power3.out' });
-      gsap.to(camera.position, { x: p.x, y: p.y, z: p.z, duration, ease: 'power3.out' });
+      // target sedikit lebih cepat dari posisi kamera -> terasa sinematik (parallax lembut)
+      gsap.to(cameraTarget, { x: t.x, y: t.y, z: t.z, duration: duration * 1.15, ease: 'power3.inOut' });
+      gsap.to(camera.position, { x: p.x, y: p.y, z: p.z, duration: duration * 1.35, ease: 'power3.inOut' });
     }
 
     function applyInitialCameraLayout() {
@@ -1462,6 +1570,9 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     function registerInteractive(obj, key) {
       obj.userData.interactKey = key;
       obj.userData.baseScale = 1.0;
+      obj.userData.hv = 0;       // kecepatan pegas hover
+      obj.userData.reveal = 1;   // pengali skala saat muncul
+      obj.userData.sq = 0;       // squash(+) / stretch(-)
       obj.traverse(child => {
         if (child.isMesh) child.userData.interactKey = key;
       });
@@ -1897,14 +2008,20 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     headBand.position.y = 0.02;
     mochiHead.add(headBand);
 
-    [-0.16, 0.16].forEach(ex => {
+    const mochiEyes = [], mochiEars = [], mochiCheeks = [];
+    [-0.16, 0.16].forEach((ex, i) => {
+      // Telinga: pivot di pangkal supaya bisa mengibas natural
+      const earPivot = new THREE.Group();
+      earPivot.position.set(ex, 0.2, 0);
       const ear = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 18, 18),
         new THREE.MeshStandardMaterial({ color: '#B86B35', roughness: 0.38 })
       );
       ear.scale.set(0.85, 1.3, 0.7);
-      ear.position.set(ex, 0.25, 0);
-      mochiHead.add(ear);
+      ear.position.set(0, 0.05, 0);
+      earPivot.add(ear);
+      mochiHead.add(earPivot);
+      mochiEars.push(earPivot);
 
       const eye = new THREE.Mesh(
         new THREE.SphereGeometry(0.028, 14, 14),
@@ -1912,6 +2029,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       );
       eye.position.set(ex * 0.68, 0.02, 0.275);
       mochiHead.add(eye);
+      mochiEyes.push({ mesh: eye, baseX: ex * 0.68 });
 
       const cheek = new THREE.Mesh(
         new THREE.SphereGeometry(0.032, 12, 12),
@@ -1920,7 +2038,16 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       cheek.scale.set(1.2, 0.7, 0.4);
       cheek.position.set(ex * 0.98, -0.035, 0.265);
       mochiHead.add(cheek);
+      mochiCheeks.push(cheek);
     });
+
+    const mochiMouth = new THREE.Mesh(
+      new THREE.SphereGeometry(0.03, 14, 14),
+      new THREE.MeshBasicMaterial({ color: '#6B2F25' })
+    );
+    mochiMouth.scale.set(1.1, 0.18, 0.5);
+    mochiMouth.position.set(0, -0.075, 0.272);
+    mochiHead.add(mochiMouth);
 
     [-0.31, 0.31].forEach(hx => {
       const cup = new THREE.Mesh(
@@ -1932,14 +2059,169 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       mochiHead.add(cup);
     });
 
-    const mochiLeftArm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 18), mochiMat);
-    mochiLeftArm.position.set(-0.38, 0.06, 0.08);
-    mochiGroup.add(mochiLeftArm);
-
-    const mochiRightArm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 18), mochiMat);
-    mochiRightArm.position.set(0.38, 0.06, 0.08);
-    mochiGroup.add(mochiRightArm);
+    // Lengan: pivot di bahu (sebelumnya bola yang diputar = tidak tampak bergerak)
+    function makeMochiArm(side) {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 0.36, 0.14, 0.08);
+      const arm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 18), mochiMat);
+      arm.scale.set(0.92, 1.45, 0.92);
+      arm.position.set(side * 0.03, -0.1, 0);
+      arm.castShadow = true;
+      pivot.add(arm);
+      mochiGroup.add(pivot);
+      return pivot;
+    }
+    const mochiLeftArm = makeMochiArm(-1);
+    const mochiRightArm = makeMochiArm(1);
     registerInteractive(mochiGroup, 'mochi');
+
+    /* ---- Mochi animation state: semua pose disusun ulang tiap frame (tanpa tabrakan tween) ---- */
+    const mochiBaseY = 0.48;
+    const mochiFX = {
+      jump: 0, squash: 0, wave: 0, talk: 0, talking: false,
+      happy: 0, happyBurst: 0, earWag: 0, blink: 0, nod: 0, spin: 0,
+      yaw: 0, yawV: 0, pitch: 0, pitchV: 0, tilt: 0, tiltV: 0,
+      glance: null, nextBlink: 2.5, nextIdle: 7, wasHover: false,
+      ndcX: 0.6, ndcY: -0.1
+    };
+    const _mochiVec = new THREE.Vector3();
+    const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+    function springStep(o, pk, vk, target, dt, k = 120, c = 12) {
+      o[vk] += ((target - o[pk]) * k - o[vk] * c) * dt;
+      o[pk] += o[vk] * dt;
+    }
+
+    function mochiHop(h = 0.3) {
+      const f = mochiFX;
+      gsap.killTweensOf(f, 'jump,squash');
+      gsap.timeline()
+        .to(f, { squash: 1, duration: 0.11, ease: 'power2.out' })                 // antisipasi (menekuk)
+        .to(f, { squash: -0.85, duration: 0.12, ease: 'power2.out' })             // meregang saat lompat
+        .to(f, { jump: h, duration: 0.27, ease: 'power2.out' }, '<')
+        .to(f, { jump: 0, duration: 0.25, ease: 'power2.in' })
+        .to(f, { squash: 0.8, duration: 0.1, ease: 'power1.out' }, '<0.17')      // mendarat gepeng
+        .to(f, { squash: 0, duration: 0.6, ease: 'elastic.out(1, 0.35)' });      // memantul balik
+    }
+    function mochiWave() {
+      const f = mochiFX;
+      gsap.killTweensOf(f, 'wave');
+      gsap.timeline()
+        .to(f, { wave: 1, duration: 0.42, ease: 'back.out(2.2)' })
+        .to(f, { wave: 0, duration: 0.55, ease: 'power2.inOut' }, '+=1.5');
+    }
+    function mochiEarWag() {
+      gsap.fromTo(mochiFX, { earWag: 1 }, { earWag: 0, duration: 1.15, ease: 'power2.out', overwrite: 'auto' });
+    }
+    function mochiNod() {
+      const f = mochiFX;
+      gsap.killTweensOf(f, 'nod');
+      gsap.timeline().to(f, { nod: 0.3, duration: 0.14, ease: 'power2.out' }).to(f, { nod: 0, duration: 0.55, ease: 'back.out(2.4)' });
+    }
+    function mochiSpinTwirl() {
+      const f = mochiFX;
+      gsap.killTweensOf(f, 'spin');
+      f.spin = 0;
+      gsap.to(f, { spin: Math.PI * 2, duration: 0.95, ease: 'power3.inOut', onComplete: () => { f.spin = 0; } });
+    }
+    function mochiHappyBurst() {
+      const f = mochiFX;
+      gsap.killTweensOf(f, 'happyBurst');
+      gsap.timeline().to(f, { happyBurst: 1, duration: 0.2 }).to(f, { happyBurst: 0, duration: 0.7 }, '+=1.8');
+    }
+    function mochiSetTalking(on) {
+      mochiFX.talking = on;
+      gsap.to(mochiFX, { talk: on ? 1 : 0, duration: on ? 0.2 : 0.35, ease: 'power2.out', overwrite: 'auto' });
+    }
+
+    function updateMochi(dt, t) {
+      const f = mochiFX;
+      if (!studioPropsGroup.visible) return;
+
+      // posisi layar Mochi (untuk arah pandang)
+      mochiHead.getWorldPosition(_mochiVec);
+      _mochiVec.project(camera);
+      f.ndcX = _mochiVec.x; f.ndcY = _mochiVec.y;
+
+      // kedip acak (kadang dua kali)
+      if (t > f.nextBlink) {
+        gsap.to(f, { blink: 1, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut', overwrite: 'auto' });
+        f.nextBlink = t + (Math.random() < 0.25 ? 0.4 : 2 + Math.random() * 3.5);
+      }
+      // kebiasaan acak saat diam
+      if (t > f.nextIdle && !f.talking && !isOpeningActive) {
+        f.nextIdle = t + 6 + Math.random() * 6;
+        const r = Math.random();
+        if (r < 0.4) {
+          f.glance = { x: (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.4), y: -0.1 };
+          setTimeout(() => { f.glance = null; }, 1400);
+        } else if (r < 0.7) mochiEarWag();
+        else mochiHop(0.16);
+      }
+      // reaksi saat kursor mendekat
+      const hovering = hoveredInteractKey === 'mochi';
+      if (hovering && !f.wasHover) { mochiEarWag(); mochiNod(); }
+      f.wasHover = hovering;
+      const happyTarget = Math.max(hovering ? 0.85 : 0, f.happyBurst);
+      f.happy += (happyTarget - f.happy) * (1 - Math.exp(-dt * 9));
+
+      // arah pandang: pegas ber-overshoot supaya kepala terasa punya massa
+      let tx, ty;
+      if (f.glance) { tx = f.glance.x; ty = f.glance.y; }
+      else {
+        tx = clampN((normalizedMouse.x - f.ndcX) * 0.6, -0.7, 0.7);
+        ty = clampN(-(normalizedMouse.y - f.ndcY) * 0.3, -0.3, 0.3);
+      }
+      springStep(f, 'yaw', 'yawV', tx, dt, 70, 9);
+      springStep(f, 'pitch', 'pitchV', ty + f.nod, dt, 90, 10);
+      const tiltTarget = -tx * 0.12 + Math.sin(t * 1.35) * 0.035 + Math.sin(t * 5.5) * 0.07 * f.talk;
+      springStep(f, 'tilt', 'tiltV', tiltTarget, dt, 80, 9);
+
+      mochiHead.rotation.y = f.yaw;
+      mochiHead.rotation.x = f.pitch + Math.sin(t * 14) * 0.03 * f.talk;
+      mochiHead.rotation.z = f.tilt;
+      mochiGroup.rotation.y = f.yaw * 0.25 + f.spin;
+
+      // napas + squash/stretch (volume dijaga)
+      const br = Math.sin(t * 2.3);
+      const sq = f.squash * 0.15;
+      const sy = 0.9 + br * 0.022 - sq;
+      mochiBody.scale.set(1.04 + br * 0.014 + sq * 0.6, sy, 0.98 + sq * 0.5);
+      const drop = (sy - 0.9) * 0.34;
+      mochiHead.position.y = 0.42 + drop;
+      mochiCollar.position.y = 0.21 + drop;
+      mochiGroup.position.y = mochiBaseY + Math.sin(t * 2.4) * 0.03 + f.jump - f.squash * 0.046 + (mochiGroup.userData.revealY || 0);
+
+      // mata, pipi, mulut
+      const eyeSy = Math.max(0.08, 1 - f.blink * 0.92 - f.happy * 0.5);
+      mochiEyes.forEach(e => {
+        e.mesh.scale.set(1 + f.happy * 0.15, eyeSy, 1);
+        e.mesh.position.x = e.baseX + clampN((tx - f.yaw) * 0.04, -0.015, 0.015);
+      });
+      mochiCheeks.forEach(c => c.scale.set(1.2 + f.happy * 0.55, 0.7 + f.happy * 0.25, 0.4));
+      const open = f.talk * (0.15 + 0.85 * Math.abs(Math.sin(t * 15 + Math.sin(t * 4.3) * 2)));
+      mochiMouth.scale.set(1.1 - open * 0.3 + f.happy * 0.45, 0.18 + open * 1.15 + f.happy * 0.3, 0.5);
+
+      // telinga mengibas
+      mochiEars.forEach((e, i) => {
+        const s = i ? 1 : -1;
+        e.rotation.z = s * (0.08 + Math.sin(t * 1.7 + i * 1.3) * 0.04 + f.happy * 0.1) + Math.sin(t * 26) * 0.32 * f.earWag * s;
+      });
+
+      // lengan: ayun halus, melambai, gestur saat bicara, terangkat saat lompat
+      const lift = Math.min(1, f.jump * 2.6);
+      mochiRightArm.rotation.z = 0.12 + Math.sin(t * 1.8) * 0.07 + lift * 0.9 + f.wave * (2.3 + Math.sin(t * 13) * 0.3);
+      mochiLeftArm.rotation.z = -(0.12 + Math.cos(t * 1.8) * 0.07 + lift * 0.9 + f.talk * (0.35 + Math.sin(t * 6) * 0.25));
+    }
+
+    const MOCHI_LINES = [
+      'Hai! Aku Mochi 🐾 Klik buku di meja untuk baca CV Avniela.',
+      'Coba klik monitor, ada karya-karya Avniela di sana 🖥️',
+      'Klik lampu untuk ganti suasana siang & malam 💡',
+      'Mau foto? Kamera Polaroid-nya siap dipakai 📸',
+      'Piala di kiri itu prestasi Avniela. Klik untuk lihat 🏆'
+    ];
+    let mochiLineIdx = 0;
+    function nextMochiLine() { return MOCHI_LINES[mochiLineIdx++ % MOCHI_LINES.length]; }
 
     /* =========================================================================
        5. 3D INTERACTIVE PORTFOLIO BOOK (8 REAL PAGES + HARDCOVER)
@@ -2002,10 +2284,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       ctx.lineWidth = 2;
       ctx.strokeRect(28, 28, 712, 968);
 
-      const pageNum = sheetIdx * 2 + (isBack ? 0 : 1);
+      // Sisi belakang lembar i = halaman kiri (2i+1), sisi depan lembar i = halaman kanan (2i)
+      const pageNum = isBack ? sheetIdx * 2 + 1 : sheetIdx * 2;
       ctx.fillStyle = '#B86B35';
       ctx.font = '700 15px "JetBrains Mono", monospace';
-      ctx.fillText(`HALAMAN 0${pageNum} · AVNIELA CALISTA NOVAWAN`, 56, 74);
+      ctx.fillText(pageNum === 9 ? 'PENUTUP · AVNIELA CALISTA NOVAWAN' : `HALAMAN 0${pageNum} · AVNIELA CALISTA NOVAWAN`, 56, 74);
 
       if (pageNum === 1) {
         ctx.fillStyle = '#1E1C1A';
@@ -2154,6 +2437,18 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
           ctx.font = '400 19px "Plus Jakarta Sans", sans-serif';
           ctx.fillText(aw.sub, 84, y + 152);
         });
+      } else if (pageNum === 9) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1E1C1A';
+        ctx.font = 'italic 500 64px "Newsreader", Georgia, serif';
+        ctx.fillText('Terima kasih', 384, 470);
+        ctx.fillStyle = '#B86B35';
+        ctx.font = '600 18px "JetBrains Mono", monospace';
+        ctx.fillText('SAMPAI JUMPA DI STUDIO ✦', 384, 530);
+        ctx.fillStyle = '#5C574E';
+        ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Avniela Calista Novawan · 2026', 384, 580);
+        ctx.textAlign = 'left';
       } else {
         ctx.fillStyle = '#1E1C1A';
         ctx.font = '600 40px "Newsreader", Georgia, serif';
@@ -2208,6 +2503,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
       const tex = new THREE.CanvasTexture(c);
       tex.encoding = THREE.sRGBEncoding;
+      if (isBack) {
+        // Lembar yang sudah dibalik dilihat dari sisi belakang -> tanpa ini teks tampil terbalik (mirror)
+        tex.repeat.x = -1;
+        tex.offset.x = 1;
+      }
       return tex;
     }
 
@@ -2307,13 +2607,24 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     }
 
     function flipToSheet(targetIdx) {
+      const prev = currentSheetIndex;
       currentSheetIndex = Math.max(0, Math.min(TOTAL_SHEETS, targetIdx));
+      const opening = currentSheetIndex > prev;
       bookSheets.forEach((sh, i) => {
         const dest = i < currentSheetIndex ? 1 : 0;
+        const wasDest = i < prev ? 1 : 0;
+        let delay = 0;
+        if (dest !== wasDest) {
+          // Membuka: lembar paling bawah dulu. Menutup: lembar paling atas (di kiri) dulu.
+          const rank = opening ? (i - prev) : (prev - 1 - i);
+          delay = Math.max(0, rank) * 0.1;
+        }
         gsap.to(sh, {
           targetProgress: dest,
           duration: 0.85,
-          ease: 'power3.inOut'
+          delay,
+          ease: 'power3.inOut',
+          overwrite: true
         });
       });
       updateBookIndicator();
@@ -2340,11 +2651,55 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
     function exitBookMode() {
       isBookMode = false;
+      if (bookZoomed) { bookZoomed = false; const zl = document.querySelector('#btn-book-zoom .lbl-full'); if (zl) zl.textContent = 'Zoom 1.4x'; }
+      closeReaderOverlay();
       document.getElementById('book-controls').classList.add('hidden');
       document.getElementById('book-controls').classList.remove('flex');
       flipToSheet(0);
       returnToOverview();
     }
+
+    /* ---- Zoom buku (1.4x) ---- */
+    let bookZoomed = false;
+
+    function toggleBookZoom() {
+      bookZoomed = !bookZoomed;
+      const lbl = document.querySelector('#btn-book-zoom .lbl-full');
+      if (lbl) lbl.textContent = bookZoomed ? 'Zoom 1x' : 'Zoom 1.4x';
+      if (isBookMode) goToView('book', true, 0.6);
+    }
+
+    /* ---- Mode Baca HD ---- */
+    function renderReader() {
+      const i = currentSheetIndex;
+      const wrap = document.getElementById('reader-pages');
+      const imgs = [];
+      if (i > 0 && bookSheets[i - 1]) imgs.push(bookSheets[i - 1].backMat.map.image);
+      if (i < TOTAL_SHEETS && bookSheets[i]) imgs.push(bookSheets[i].frontMat.map.image);
+      wrap.innerHTML = '';
+      imgs.forEach((cv, idx) => {
+        const im = new Image();
+        im.alt = 'Halaman buku portofolio';
+        im.className = 'w-full md:w-auto md:max-h-[78vh] md:max-w-[46vw] rounded-lg shadow-2xl bg-white object-contain select-none';
+        im.src = cv.toDataURL('image/png');
+        wrap.appendChild(im);
+      });
+      wrap.scrollTop = 0;
+      document.getElementById('reader-title').textContent = SHEET_LABELS[i] || 'Buku Portofolio';
+    }
+
+    function openReaderOverlay() {
+      renderReader();
+      document.getElementById('reader-overlay').classList.add('is-active');
+    }
+    function closeReaderOverlay() {
+      document.getElementById('reader-overlay').classList.remove('is-active');
+    }
+    function readerNext() { nextBookSheet(); renderReader(); }
+    function readerPrev() { prevBookSheet(); renderReader(); }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReaderOverlay();
+    });
 
     function handlePortraitUpload(event) {
       const file = event.target.files[0];
@@ -2953,6 +3308,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       if (!isExploreMode && !isBookMode) returnToOverview();
     }
 
+    function goHome() {
+      if (isBookMode) exitBookMode();
+      else returnToOverview();
+    }
+
     function returnToOverview() {
       isExploreMode = false;
       const btn = document.getElementById('btn-orbit');
@@ -2963,18 +3323,108 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       goToView('overview');
     }
 
+    /* ---- Gelembung pesan Mochi: menempel di atas kepala Mochi, ketik per huruf, pegas pop-in ---- */
+    const mochiBubbleEl = document.getElementById('mochi-speech');
+    const mochiBubbleGhost = document.getElementById('mochi-speech-ghost');
+    const mochiBubbleTyped = document.getElementById('mochi-speech-text');
+    const mochiBubbleDots = document.getElementById('mochi-typing');
+    const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let mochiBubbleActive = false;
+    let mochiBubbleSeq = 0;
+    const _bubbleVec = new THREE.Vector3();
+
+    function mochiReact(bounce) {
+      if (!studioPropsGroup.visible) return;
+      mochiNod();
+      mochiEarWag();
+      mochiHappyBurst();
+      if (bounce) { mochiHop(0.34); mochiWave(); }
+      else mochiHop(0.12);
+    }
+
+    function hideMochiBubble() {
+      mochiBubbleEl.classList.remove('is-open', 'is-talking');
+      mochiSetTalking(false);
+      clearTimeout(window.__mochiOffTimer);
+      window.__mochiOffTimer = setTimeout(() => { mochiBubbleActive = false; }, 450);
+    }
+
     function triggerMascotGreeting(message, bounce = false) {
-      const bubble = document.getElementById('mochi-speech');
-      const textEl = document.getElementById('mochi-speech-text');
-      if (textEl) textEl.textContent = message;
-      if (bubble) {
-        bubble.style.opacity = '1';
-        clearTimeout(window.__mochiTimer);
-        window.__mochiTimer = setTimeout(() => { bubble.style.opacity = '0'; }, 4200);
+      if (!mochiBubbleEl || !message) return;
+      const seq = ++mochiBubbleSeq;
+      const chars = Array.from(message);
+      clearTimeout(window.__mochiTimer);
+      clearTimeout(window.__mochiTypeTimer);
+      clearTimeout(window.__mochiOffTimer);
+      cancelAnimationFrame(window.__mochiTypeRaf);
+
+      mochiBubbleGhost.textContent = message;   // ukuran bubble final sudah terkunci sejak awal
+      mochiBubbleTyped.textContent = '';
+      const wasOpen = mochiBubbleEl.classList.contains('is-open');
+      mochiBubbleActive = true;
+      updateMochiBubble();
+      mochiBubbleEl.classList.add('is-open');
+      mochiReact(bounce);
+
+      const finish = () => {
+        mochiSetTalking(false);
+        mochiBubbleEl.classList.remove('is-talking');
+        window.__mochiTimer = setTimeout(hideMochiBubble, 2000 + chars.length * 28);
+      };
+
+      if (reduceMotionMQ.matches) {
+        mochiBubbleTyped.textContent = message;
+        finish();
+        return;
       }
-      if (bounce) {
-        gsap.fromTo(mochiHead.rotation, { z: -0.18 }, { z: 0.18, duration: 0.22, yoyo: true, repeat: 3, ease: 'sine.inOut' });
+
+      mochiBubbleDots.classList.add('on');
+      window.__mochiTypeTimer = setTimeout(() => {
+        if (seq !== mochiBubbleSeq) return;
+        mochiBubbleDots.classList.remove('on');
+        mochiBubbleEl.classList.add('is-talking');
+        mochiSetTalking(true);
+        const t0 = performance.now();
+        const step = (now) => {
+          if (seq !== mochiBubbleSeq) return;
+          const n = Math.min(chars.length, Math.floor((now - t0) / 1000 * 70));
+          mochiBubbleTyped.textContent = chars.slice(0, n).join('');
+          if (n < chars.length) window.__mochiTypeRaf = requestAnimationFrame(step);
+          else finish();
+        };
+        window.__mochiTypeRaf = requestAnimationFrame(step);
+      }, wasOpen ? 100 : 380);
+    }
+
+    function updateMochiBubble() {
+      if (!mochiBubbleActive || !mochiBubbleEl) return;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const w = mochiBubbleEl.offsetWidth, h = mochiBubbleEl.offsetHeight;
+      mochiHead.getWorldPosition(_bubbleVec);
+      _bubbleVec.y += 0.5;
+      _bubbleVec.project(camera);
+      const ax = (_bubbleVec.x * 0.5 + 0.5) * vw;
+      const ay = (-_bubbleVec.y * 0.5 + 0.5) * vh;
+      const overlayOpen = !!document.querySelector('.fluid-overlay.is-active');
+      // Panel terbuka: Mochi tertutup, jadi bubble disembunyikan agar tidak menutupi konten
+      if (overlayOpen) { if (mochiBubbleEl.classList.contains('is-open')) hideMochiBubble(); return; }
+      const onScreen = studioPropsGroup.visible && !isBookMode && !isOpeningActive &&
+        _bubbleVec.z < 1 && ax > 24 && ax < vw - 24 && ay - h - 16 > 70 && ay < vh - 90;
+
+      let left, top, tail = true;
+      if (onScreen) {
+        left = clampN(ax - w / 2, 12, vw - w - 12);
+        top = ay - h - 16;
+        mochiBubbleEl.style.setProperty('--tx', clampN(ax - left, 22, w - 22) + 'px');
+      } else {
+        // Mochi di luar layar (mode buku): pojok yang kosong, ringkas
+        tail = false;
+        mochiBubbleEl.style.setProperty('--tx', '50%');
+        if (vw >= 900) { left = 20; top = vh - h - 24; }
+        else { left = (vw - w) / 2; top = 66; }
       }
+      mochiBubbleEl.classList.toggle('no-tail', !tail);
+      mochiBubbleEl.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
     }
 
     function enterStudioWorkspace(fromSkip = false) {
@@ -3000,29 +3450,36 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         { grp: mochiGroup, baseY: 0.48 }
       ];
       revealGroups.forEach(({ grp, baseY }, idx) => {
-        gsap.killTweensOf(grp.scale);
-        gsap.killTweensOf(grp.position);
-        gsap.fromTo(
-          grp.scale,
-          { x: 0.01, y: 0.01, z: 0.01 },
-          { x: 1, y: 1, z: 1, duration: 0.85, delay: 0.08 + idx * 0.055, ease: 'elastic.out(1, 0.72)' }
-        );
-        gsap.fromTo(
-          grp.position,
-          { y: baseY - 0.16 },
-          { y: baseY, duration: 0.75, delay: 0.08 + idx * 0.055, ease: 'power3.out' }
-        );
+        const ud = grp.userData;
+        const delay = 0.08 + idx * 0.07;
+        if (ud.interactKey !== undefined) {
+          // lewat pengali 'reveal' supaya tidak ditimpa loop hover
+          gsap.killTweensOf(ud, 'reveal,revealY');
+          gsap.fromTo(ud, { reveal: 0.01 }, { reveal: 1, duration: 1.0, delay, ease: 'elastic.out(1, 0.6)' });
+          if (grp === mochiGroup) {
+            gsap.fromTo(ud, { revealY: -0.2 }, { revealY: 0, duration: 0.8, delay, ease: 'power3.out' });
+          } else {
+            gsap.killTweensOf(grp.position);
+            gsap.fromTo(grp.position, { y: baseY - 0.18 }, { y: baseY, duration: 0.85, delay, ease: 'back.out(1.6)' });
+          }
+        } else {
+          gsap.killTweensOf(grp.scale);
+          gsap.killTweensOf(grp.position);
+          gsap.fromTo(grp.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1, y: 1, z: 1, duration: 1.0, delay, ease: 'elastic.out(1, 0.6)' });
+          gsap.fromTo(grp.position, { y: baseY - 0.18 }, { y: baseY, duration: 0.85, delay, ease: 'back.out(1.6)' });
+        }
       });
 
       // Settle book cover neatly on main studio desk
       // Tutup kembali seluruh lembaran buku secara mulus saat masuk ke meja studio utama
       if (!isBookMode) {
         bookSheets.forEach((sh, idx) => {
-          gsap.killTweensOf(sh);
           gsap.to(sh, {
             targetProgress: 0,
-            duration: 0.75 + idx * 0.06,
-            ease: 'power3.inOut'
+            duration: 0.75,
+            delay: (TOTAL_SHEETS - 1 - idx) * 0.09,
+            ease: 'power3.inOut',
+            overwrite: true
           });
         });
       }
@@ -3031,6 +3488,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       if (openingEl) {
         openingEl.style.opacity = '0';
         openingEl.style.pointerEvents = 'none';
+        openingEl.classList.remove('is-on');
       }
       document.getElementById('studio-hud').style.opacity = '1';
       document.getElementById('studio-hud').style.pointerEvents = 'auto';
@@ -3038,41 +3496,57 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       document.getElementById('studio-dock').style.pointerEvents = 'auto';
       document.getElementById('callouts-container').style.opacity = '1';
       returnToOverview();
-      if (fromSkip) {
+      // Sapaan Mochi setelah semua properti selesai muncul
+      clearTimeout(window.__mochiWelcome);
+      window.__mochiWelcome = setTimeout(() => {
         triggerMascotGreeting('Selamat datang di Studio Avniela! Klik objek di atas meja untuk menjelajah ✨', true);
-      }
+      }, 1250);
+    }
+
+    function bounceProp(grp, height, baseY = 0) {
+      const ud = grp.userData;
+      gsap.killTweensOf(grp.position, 'y');
+      gsap.killTweensOf(ud, 'sq');
+      gsap.timeline()
+        .to(ud, { sq: 0.14, duration: 0.09, ease: 'power2.out' })
+        .to(ud, { sq: -0.1, duration: 0.14, ease: 'power2.out' })
+        .to(grp.position, { y: baseY + height, duration: 0.22, ease: 'power2.out' }, '<')
+        .to(grp.position, { y: baseY, duration: 0.2, ease: 'power2.in' })
+        .to(ud, { sq: 0.12, duration: 0.06, ease: 'power1.out' }, '<0.14')
+        .to(ud, { sq: 0, duration: 0.55, ease: 'elastic.out(1, 0.4)' });
     }
 
     function triggerObjectClickMotion(key) {
       const grp = interactiveGroupsMap[key];
       if (!grp) return;
 
-      gsap.killTweensOf(grp.position);
-      gsap.killTweensOf(grp.rotation);
-
       if (key === 'camera') {
-        gsap.fromTo(grp.position, { y: 0 }, { y: 0.16, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' });
-        gsap.fromTo(grp.rotation, { x: 0 }, { x: -0.14, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' });
-        gsap.fromTo(camFlashBulb.material, { emissiveIntensity: 3.5 }, { emissiveIntensity: 0.25, duration: 0.5 });
+        bounceProp(grp, 0.16);
+        gsap.killTweensOf(grp.rotation, 'x');
+        gsap.fromTo(grp.rotation, { x: -0.22 }, { x: 0, duration: 0.9, ease: 'elastic.out(1, 0.35)' });
+        gsap.fromTo(camFlashBulb.material, { emissiveIntensity: 3.5 }, { emissiveIntensity: 0.25, duration: 0.6, ease: 'power2.out' });
       } else if (key === 'trophy') {
-        gsap.fromTo(grp.position, { y: 0 }, { y: 0.22, duration: 0.26, yoyo: true, repeat: 1, ease: 'power2.out' });
-        gsap.to(grp.rotation, { y: grp.rotation.y + Math.PI * 2, duration: 0.75, ease: 'back.out(1.4)' });
+        bounceProp(grp, 0.24);
+        const ud = grp.userData;
+        if (ud.baseRotY === undefined) ud.baseRotY = grp.rotation.y;
+        gsap.killTweensOf(grp.rotation, 'y');
+        gsap.fromTo(grp.rotation, { y: ud.baseRotY }, { y: ud.baseRotY + Math.PI * 2, duration: 1.0, ease: 'power3.inOut' });
       } else if (key === 'swatch') {
-        gsap.fromTo(grp.position, { y: 0.015 }, { y: 0.15, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' });
+        bounceProp(grp, 0.15, 0.015);
         swatchCards.forEach((c, i) => {
-          gsap.to(c.rotation, { y: (i - 2) * 0.38, duration: 0.45, ease: 'back.out(1.7)' });
+          gsap.killTweensOf(c.rotation, 'y');
+          gsap.to(c.rotation, { y: (i - 2) * 0.38, duration: 0.9, delay: i * 0.05, ease: 'elastic.out(1, 0.5)' });
         });
       } else if (key === 'lamp') {
-        gsap.fromTo(grp.position, { y: 0 }, { y: 0.14, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' });
-        gsap.fromTo(lShade.rotation, { z: 0.62 }, { z: 0.85, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' });
+        bounceProp(grp, 0.12);
+        gsap.killTweensOf(lShade.rotation, 'z');
+        gsap.fromTo(lShade.rotation, { z: 0.98 }, { z: 0.62, duration: 1.3, ease: 'elastic.out(1, 0.3)' });
       } else if (key === 'monitor') {
-        gsap.fromTo(grp.position, { y: 0 }, { y: 0.12, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' });
+        bounceProp(grp, 0.1);
       } else if (key === 'book') {
-        gsap.fromTo(grp.position, { y: 0.03 }, { y: 0.14, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' });
-      } else if (key === 'mochi') {
-        gsap.fromTo(mochiLeftArm.rotation, { z: 0 }, { z: 0.9, duration: 0.2, yoyo: true, repeat: 3 });
-        gsap.fromTo(mochiRightArm.rotation, { z: 0 }, { z: -0.9, duration: 0.2, yoyo: true, repeat: 3 });
+        bounceProp(grp, 0.14, 0.03);
       }
+      // 'mochi': reaksi lengkap (lompat, lambai, kibas telinga) ditangani triggerMascotGreeting
     }
 
     function startOpeningIntro() {
@@ -3100,6 +3574,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       });
 
       const openingEl = document.getElementById('opening-overlay');
+      openingEl.classList.add('is-on');
       openingEl.style.opacity = '1';
       openingEl.style.pointerEvents = 'auto';
       document.getElementById('studio-hud').style.opacity = '0';
@@ -3262,7 +3737,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       else if (key === 'camera') openCameraModal();
       else if (key === 'swatch') openSkillsDrawer();
       else if (key === 'lamp') toggleNightMode();
-      else if (key === 'mochi') triggerMascotGreeting('Hai! Aku Mochi. Klik buku di meja untuk baca CV & prestasi Avniela ya! 🐾', true);
+      else if (key === 'mochi') triggerMascotGreeting(nextMochiLine(), true);
     });
 
     const calloutAnchors = [
@@ -3311,18 +3786,18 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         canvas.classList.remove('is-hovering');
       }
 
+      // Hover berbasis pegas (sedikit memantul) + pengali reveal + squash/stretch klik
       Object.entries(interactiveGroupsMap).forEach(([key, grp]) => {
-        const targetS = hoveredInteractKey === key ? 1.035 : 1.0;
-        grp.userData.baseScale += (targetS - grp.userData.baseScale) * 0.14;
-        grp.scale.setScalar(grp.userData.baseScale);
+        const ud = grp.userData;
+        const targetS = hoveredInteractKey === key ? 1.055 : 1.0;
+        ud.hv += ((targetS - ud.baseScale) * 220 - ud.hv * 16) * dt;
+        ud.baseScale += ud.hv * dt;
+        const s = ud.baseScale * ud.reveal;
+        const sq = key === 'mochi' ? 0 : ud.sq;
+        grp.scale.set(s * (1 + sq * 0.5), s * (1 - sq), s * (1 + sq * 0.5));
       });
 
-      mochiGroup.position.y = 0.48 + Math.sin(elapsed * 2.4) * 0.04;
-      mochiBody.scale.set(1.04 + Math.sin(elapsed * 2.4) * 0.025, 0.9 - Math.sin(elapsed * 2.4) * 0.025, 0.98);
-      mochiHead.rotation.y = normalizedMouse.x * 0.32;
-      mochiHead.rotation.x = -normalizedMouse.y * 0.16;
-      mochiLeftArm.position.y = 0.06 + Math.sin(elapsed * 3.2) * 0.035;
-      mochiRightArm.position.y = 0.06 + Math.cos(elapsed * 3.2) * 0.035;
+      updateMochi(dt, elapsed);
 
       dustParticles.rotation.y = elapsed * 0.022;
 
@@ -3334,7 +3809,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
       bookSheets.forEach(sh => {
         if (Math.abs(sh.progress - sh.targetProgress) > 0.0005) {
-          sh.progress += (sh.targetProgress - sh.progress) * 0.18;
+          sh.progress += (sh.targetProgress - sh.progress) * (1 - Math.exp(-dt * 14));
           deformSheetMesh(sh, sh.progress);
         }
       });
@@ -3351,13 +3826,14 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         camera.lookAt(cameraTarget);
       } else if (!isBookMode) {
         const parallax = IS_COARSE ? 0 : 0.42;
-        camera.position.x += (viewBaseX + normalizedMouse.x * parallax - camera.position.x) * 0.05;
+        camera.position.x += (viewBaseX + normalizedMouse.x * parallax - camera.position.x) * (1 - Math.exp(-dt * 3.2));
         camera.lookAt(cameraTarget);
       } else {
         camera.lookAt(cameraTarget);
       }
 
       updateSpatialCallouts();
+      updateMochiBubble();
       renderSkillDemoVideoFrame();
       renderWorkDemoVideoFrame();
       renderer.render(scene, camera);

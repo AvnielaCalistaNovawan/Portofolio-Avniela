@@ -612,7 +612,7 @@
       Berikutnya →
     </button>
     <button onclick="toggleBookZoom()" id="btn-book-zoom" class="bc-secondary px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
-      🔍 <span class="lbl-full">Zoom 1.4x</span><span class="lbl-short">Zoom</span>
+      🔍 <span class="lbl-full">Zoom 1.7x</span><span class="lbl-short">Zoom</span>
     </button>
     <button onclick="openReaderOverlay()" class="bc-secondary px-3 py-1.5 rounded-full text-xs font-semibold border hover:bg-black/5 transition cursor-pointer" style="border-color: var(--glass-border)">
       📄 <span class="lbl-full">Mode Baca HD</span><span class="lbl-short">Baca</span>
@@ -1237,7 +1237,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     // Di desktop (k = 1) nilainya identik dengan pose asli.
     const VIEW_DEFS = {
       overview: { target: [0, 0.55, -0.1],     offset: [0, 2.6, 6.5],     width: 6.8 },
-      book:     { target: [-0.15, 0.08, 0.42], offset: [0, 3.27, 1.63],   width: 3.5 },
+      book:     { target: [-0.15, 0.08, 0.42], offset: [0, 3.27, 1.63],   width: 3.15 },
       works:    { target: [-0.25, 1.05, -1.32],offset: [0, 0.8, 3.67],    width: 3.2 },
       awards:   { target: [-2.2, 0.4, -0.82],  offset: [0.6, 1.7, 3.62],  width: 3.6 }
     };
@@ -1246,7 +1246,6 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       const d = VIEW_DEFS[name];
       const dist = Math.hypot(d.offset[0], d.offset[1], d.offset[2]);
       let k = fitK(d.width, dist);
-      if (name === 'book' && typeof bookZoomed !== 'undefined' && bookZoomed) k = Math.max(0.45, k / 1.4);
       return {
         k,
         t: new THREE.Vector3(d.target[0], d.target[1], d.target[2]),
@@ -2244,8 +2243,24 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
     function createBookPageTexture(sheetIdx, isBack) {
       const c = document.createElement('canvas');
-      c.width = 768; c.height = 1024;
+      const SC = IS_COARSE ? 1.5 : 2;   // resolusi 2x agar teks tajam saat di-zoom
+      c.width = 768 * SC; c.height = 1024 * SC;
       const ctx = c.getContext('2d');
+      ctx.scale(SC, SC);
+      const _fillText = ctx.fillText.bind(ctx);
+      ctx.fillText = function (t, x, y, mw) {
+        _fillText(t, x, y, mw);
+        const m = /(\d+(?:\.\d+)?)px/.exec(ctx.font);
+        const px = m ? parseFloat(m[1]) : 99;
+        if (px <= 22 && !/\p{Extended_Pictographic}/u.test(String(t))) {
+          ctx.save();
+          ctx.strokeStyle = ctx.fillStyle;
+          ctx.lineWidth = px <= 17 ? 0.75 : 0.55;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(t, x, y);
+          ctx.restore();
+        }
+      };
 
       if (sheetIdx === 0 && !isBack) {
         ctx.fillStyle = '#292420';
@@ -2264,7 +2279,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         ctx.fillText('Novawan.', 84, 390);
 
         ctx.fillStyle = '#C8C0B4';
-        ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('Software Engineering (RPL) · SMKN 3 Jember', 84, 465);
         ctx.fillText('Full-Stack Web · UI/UX · Academic Research', 84, 502);
 
@@ -2275,6 +2290,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         return tex;
       }
 
@@ -2286,8 +2302,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
       // Sisi belakang lembar i = halaman kiri (2i+1), sisi depan lembar i = halaman kanan (2i)
       const pageNum = isBack ? sheetIdx * 2 + 1 : sheetIdx * 2;
-      ctx.fillStyle = '#B86B35';
-      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#9C5224';
+      ctx.font = '700 15px \"JetBrains Mono\", monospace';
       ctx.fillText(pageNum === 9 ? 'PENUTUP · AVNIELA CALISTA NOVAWAN' : `HALAMAN 0${pageNum} · AVNIELA CALISTA NOVAWAN`, 56, 74);
 
       if (pageNum === 1) {
@@ -2307,7 +2323,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
           ctx.fillStyle = '#B86B35';
           ctx.font = 'italic 600 72px "Newsreader", Georgia, serif';
           ctx.fillText('ACN', 124, 345);
-          ctx.fillStyle = '#5C574E';
+          ctx.fillStyle = '#2E2A26';
           ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
           ctx.fillText('Klik "Pasang Fotomu"', 115, 390);
         }
@@ -2315,21 +2331,21 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         ctx.fillStyle = '#1E1C1A';
         ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('SMK Negeri 3 Jember', 376, 200);
-        ctx.fillStyle = '#5C574E';
-        ctx.font = '400 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#2E2A26';
+        ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('Rekayasa Perangkat Lunak (RPL)', 376, 230);
         ctx.fillText('July 2024 – Expected May 2027', 376, 258);
 
         drawCanvasRoundRect(ctx, 376, 285, 332, 95, 14, 'rgba(184,107,53,0.12)');
-        ctx.fillStyle = '#B86B35';
-        ctx.font = '700 15px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#9C5224';
+        ctx.font = '700 15px \"JetBrains Mono\", monospace';
         ctx.fillText('CUMULATIVE GPA (SEM 1–5)', 396, 316);
         ctx.fillStyle = '#1E1C1A';
         ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('86.50 / 100', 396, 358);
 
-        ctx.fillStyle = '#5C574E';
-        ctx.font = '400 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#2E2A26';
+        ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('Grade 12 Average: 91.88 / 100', 376, 415);
         ctx.fillText('Target: BSc Computer Science,', 376, 452);
         ctx.fillText('University of Szeged (Stipendium Hungaricum)', 376, 480);
@@ -2337,8 +2353,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         ctx.fillStyle = '#1E1C1A';
         ctx.font = '600 24px "Newsreader", Georgia, serif';
         ctx.fillText('Ringkasan Personal', 56, 565);
-        ctx.fillStyle = '#5C574E';
-        ctx.font = '400 19px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#2E2A26';
+        ctx.font = '500 19px "Plus Jakarta Sans", sans-serif';
         const bioLines = [
           'Siswi tingkat akhir Rekayasa Perangkat Lunak dengan rekam jejak',
           'akademik unggul, pengalaman pengembangan web full-stack (PHP &',
@@ -2363,11 +2379,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
           ctx.fillStyle = '#1E1C1A';
           ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
           ctx.fillText(r.title, 80, y + 42);
-          ctx.fillStyle = '#B86B35';
-          ctx.font = '600 16px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#9C5224';
+          ctx.font = '600 16px \"JetBrains Mono\", monospace';
           ctx.fillText(r.org, 80, y + 72);
-          ctx.fillStyle = '#5C574E';
-          ctx.font = '400 17px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2E2A26';
+          ctx.font = '500 17px "Plus Jakarta Sans", sans-serif';
           ctx.fillText(r.desc.slice(0, 66), 80, y + 108);
           ctx.fillText(r.desc.slice(66), 80, y + 134);
         });
@@ -2398,12 +2414,12 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
           ctx.font = '600 32px "Newsreader", Georgia, serif';
           ctx.fillText(pr.name, 82, y + 105);
 
-          ctx.fillStyle = '#B86B35';
-          ctx.font = '600 16px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#9C5224';
+          ctx.font = '600 16px \"JetBrains Mono\", monospace';
           ctx.fillText(pr.tech, 82, y + 142);
 
-          ctx.fillStyle = '#5C574E';
-          ctx.font = '400 19px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2E2A26';
+          ctx.font = '500 19px "Plus Jakarta Sans", sans-serif';
           ctx.fillText(pr.desc.slice(0, 58), 82, y + 192);
           ctx.fillText(pr.desc.slice(58), 82, y + 224);
         });
@@ -2425,16 +2441,16 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         awards.forEach((aw, ai) => {
           const y = 185 + ai * 355;
           drawCanvasRoundRect(ctx, 56, y, 656, 315, 20, '#FFFFFF', 'rgba(30,28,26,0.12)', 2);
-          ctx.fillStyle = '#B86B35';
-          ctx.font = '700 15px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#9C5224';
+          ctx.font = '700 15px \"JetBrains Mono\", monospace';
           ctx.fillText(aw.badge, 84, y + 52);
 
           ctx.fillStyle = '#1E1C1A';
           ctx.font = '600 32px "Newsreader", Georgia, serif';
           ctx.fillText(aw.title, 84, y + 108);
 
-          ctx.fillStyle = '#5C574E';
-          ctx.font = '400 19px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2E2A26';
+          ctx.font = '500 19px "Plus Jakarta Sans", sans-serif';
           ctx.fillText(aw.sub, 84, y + 152);
         });
       } else if (pageNum === 9) {
@@ -2442,11 +2458,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         ctx.fillStyle = '#1E1C1A';
         ctx.font = 'italic 500 64px "Newsreader", Georgia, serif';
         ctx.fillText('Terima kasih', 384, 470);
-        ctx.fillStyle = '#B86B35';
-        ctx.font = '600 18px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#9C5224';
+        ctx.font = '600 18px \"JetBrains Mono\", monospace';
         ctx.fillText('SAMPAI JUMPA DI STUDIO ✦', 384, 530);
-        ctx.fillStyle = '#5C574E';
-        ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#2E2A26';
+        ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
         ctx.fillText('Avniela Calista Novawan · 2026', 384, 580);
         ctx.textAlign = 'left';
       } else {
@@ -2456,15 +2472,15 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
         if (pageNum === 7) {
           drawCanvasRoundRect(ctx, 56, 175, 656, 260, 18, '#FFFFFF', '#B86B35', 2);
-          ctx.fillStyle = '#B86B35';
-          ctx.font = '700 15px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#9C5224';
+          ctx.font = '700 15px \"JetBrains Mono\", monospace';
           ctx.fillText('GOOGLE SCHOLAR INDEXED · 5 CITATIONS', 80, 218);
           ctx.fillStyle = '#1E1C1A';
           ctx.font = '600 24px "Newsreader", Georgia, serif';
           ctx.fillText('Preserving Cultural Heritage in a Digital World:', 80, 262);
           ctx.fillText('Balancing tradition, inclusivity, and sustainability', 80, 294);
-          ctx.fillStyle = '#5C574E';
-          ctx.font = '400 18px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2E2A26';
+          ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
           ctx.fillText('Calista, A., & Fitriningtyas, I. D. (2024) · IJOSSH, 1(1), 57–71.', 80, 342);
 
           drawCanvasRoundRect(ctx, 56, 465, 656, 360, 18, 'rgba(184,107,53,0.1)');
@@ -2493,7 +2509,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
           ctx.fillText('Avniela Calista Novawan', 88, 298);
 
           ctx.fillStyle = '#D5CEC2';
-          ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+          ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
           ctx.fillText('📍 Jember, East Java, Indonesia', 88, 365);
           ctx.fillText('✉️ avnielacalistanova@gmail.com', 88, 412);
           ctx.fillText('💻 github.com/AvnielaCalistaNovawan', 88, 459);
@@ -2503,6 +2519,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
       const tex = new THREE.CanvasTexture(c);
       tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       if (isBack) {
         // Lembar yang sudah dibalik dilihat dari sisi belakang -> tanpa ini teks tampil terbalik (mirror)
         tex.repeat.x = -1;
@@ -2559,6 +2576,25 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       });
     }
     registerInteractive(bookGroup, 'book');
+
+    // Gambar ulang semua halaman setelah font web siap (canvas bisa memakai font cadangan bila belum termuat)
+    function rebuildAllBookTextures() {
+      bookSheets.forEach((sh, i) => {
+        const of = sh.frontMat.map, ob = sh.backMat.map;
+        sh.frontMat.map = createBookPageTexture(i, false);
+        sh.backMat.map = createBookPageTexture(i, true);
+        sh.frontMat.needsUpdate = true; sh.backMat.needsUpdate = true;
+        if (of) of.dispose();
+        if (ob) ob.dispose();
+      });
+    }
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        '600 20px "Newsreader"', 'italic 500 20px "Newsreader"', '500 20px "Newsreader"',
+        '600 16px "JetBrains Mono"', '700 16px "JetBrains Mono"',
+        '500 18px "Plus Jakarta Sans"', '600 18px "Plus Jakarta Sans"', '700 18px "Plus Jakarta Sans"'
+      ].map(f => document.fonts.load(f))).then(() => document.fonts.ready).then(rebuildAllBookTextures).catch(() => {});
+    }
 
     function rebuildFirstPagePortrait() {
       bookSheets[0].backMat.map = createBookPageTexture(0, true);
@@ -2646,12 +2682,12 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       flipToSheet(sheetIdx);
 
       goToView('book');
-      triggerMascotGreeting('Seret halaman dengan mouse atau klik Berikutnya untuk membalik kertas buku! 📖', true);
+      triggerMascotGreeting('Seret halaman untuk membalik. Scroll untuk zoom & baca lebih jelas 🔍', true);
     }
 
     function exitBookMode() {
       isBookMode = false;
-      if (bookZoomed) { bookZoomed = false; const zl = document.querySelector('#btn-book-zoom .lbl-full'); if (zl) zl.textContent = 'Zoom 1.4x'; }
+      setBookZoom(1);
       closeReaderOverlay();
       document.getElementById('book-controls').classList.add('hidden');
       document.getElementById('book-controls').classList.remove('flex');
@@ -2661,13 +2697,25 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
     /* ---- Zoom buku (1.4x) ---- */
     let bookZoomed = false;
+    let bookZoomLevel = 1, bookZoomCur = 1;
+    const bookPan = { x: 0, z: 0 };
+    const _bkPos = new THREE.Vector3(), _bkTgt = new THREE.Vector3();
 
-    function toggleBookZoom() {
-      bookZoomed = !bookZoomed;
+    function setBookZoom(level) {
+      bookZoomLevel = Math.min(2.6, Math.max(1, level));
+      bookZoomed = bookZoomLevel > 1.15;
       const lbl = document.querySelector('#btn-book-zoom .lbl-full');
-      if (lbl) lbl.textContent = bookZoomed ? 'Zoom 1x' : 'Zoom 1.4x';
-      if (isBookMode) goToView('book', true, 0.6);
+      if (lbl) lbl.textContent = bookZoomed ? 'Zoom 1x' : 'Zoom 1.7x';
     }
+    function toggleBookZoom() {
+      setBookZoom(bookZoomed ? 1 : 1.7);
+    }
+    // Scroll mouse = zoom halus di mode buku (gerakkan kursor untuk menggeser bidang pandang)
+    canvas.addEventListener('wheel', (e) => {
+      if (!isBookMode) return;
+      e.preventDefault();
+      setBookZoom(bookZoomLevel * Math.exp(-e.deltaY * 0.0016));
+    }, { passive: false });
 
     /* ---- Mode Baca HD ---- */
     function renderReader() {
@@ -3508,12 +3556,12 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       gsap.killTweensOf(grp.position, 'y');
       gsap.killTweensOf(ud, 'sq');
       gsap.timeline()
-        .to(ud, { sq: 0.14, duration: 0.09, ease: 'power2.out' })
-        .to(ud, { sq: -0.1, duration: 0.14, ease: 'power2.out' })
+        .to(ud, { sq: 0.06, duration: 0.1, ease: 'power2.out' })
+        .to(ud, { sq: -0.04, duration: 0.16, ease: 'power2.out' })
         .to(grp.position, { y: baseY + height, duration: 0.22, ease: 'power2.out' }, '<')
         .to(grp.position, { y: baseY, duration: 0.2, ease: 'power2.in' })
-        .to(ud, { sq: 0.12, duration: 0.06, ease: 'power1.out' }, '<0.14')
-        .to(ud, { sq: 0, duration: 0.55, ease: 'elastic.out(1, 0.4)' });
+        .to(ud, { sq: 0.05, duration: 0.08, ease: 'power1.out' }, '<0.16')
+        .to(ud, { sq: 0, duration: 0.6, ease: 'elastic.out(1, 0.6)' });
     }
 
     function triggerObjectClickMotion(key) {
@@ -3543,8 +3591,6 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         gsap.fromTo(lShade.rotation, { z: 0.98 }, { z: 0.62, duration: 1.3, ease: 'elastic.out(1, 0.3)' });
       } else if (key === 'monitor') {
         bounceProp(grp, 0.1);
-      } else if (key === 'book') {
-        bounceProp(grp, 0.14, 0.03);
       }
       // 'mochi': reaksi lengkap (lompat, lambai, kibas telinga) ditangani triggerMascotGreeting
     }
@@ -3729,6 +3775,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       if (hits.length === 0) return;
 
       const key = hits[0].object.userData.interactKey;
+      if (isBookMode) return;
       triggerObjectClickMotion(key);
 
       if (key === 'book' && !isBookMode) enterBookMode(1);
@@ -3789,8 +3836,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       // Hover berbasis pegas (sedikit memantul) + pengali reveal + squash/stretch klik
       Object.entries(interactiveGroupsMap).forEach(([key, grp]) => {
         const ud = grp.userData;
-        const targetS = hoveredInteractKey === key ? 1.055 : 1.0;
-        ud.hv += ((targetS - ud.baseScale) * 220 - ud.hv * 16) * dt;
+        const targetS = hoveredInteractKey === key ? (key === 'book' ? 1.0 : 1.03) : 1.0;
+        ud.hv += ((targetS - ud.baseScale) * 140 - ud.hv * 24) * dt;
         ud.baseScale += ud.hv * dt;
         const s = ud.baseScale * ud.reveal;
         const sq = key === 'mochi' ? 0 : ud.sq;
@@ -3836,7 +3883,32 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       updateMochiBubble();
       renderSkillDemoVideoFrame();
       renderWorkDemoVideoFrame();
-      renderer.render(scene, camera);
+
+      // Zoom (dolly ke buku) + geser pandangan mengikuti kursor, diterapkan hanya saat render
+      bookZoomCur += (bookZoomLevel - bookZoomCur) * (1 - Math.exp(-dt * 9));
+      const bookAdj = isBookMode || Math.abs(bookZoomCur - 1) > 0.002 || Math.abs(bookPan.x) + Math.abs(bookPan.z) > 0.002;
+      if (bookAdj) {
+        const zc = Math.max(1, bookZoomCur);
+        const maxX = Math.max(0, 1.5 - 1.6 / zc);
+        const maxZ = Math.max(0, 1.0 - 0.55 / zc) * 0.9;
+        const tx = isBookMode ? normalizedMouse.x * maxX : 0;
+        const tz = isBookMode ? -normalizedMouse.y * maxZ : 0;
+        const kk = 1 - Math.exp(-dt * 5);
+        bookPan.x += (tx - bookPan.x) * kk;
+        bookPan.z += (tz - bookPan.z) * kk;
+        _bkPos.copy(camera.position);
+        camera.position.set(
+          cameraTarget.x + (_bkPos.x - cameraTarget.x) / zc + bookPan.x,
+          cameraTarget.y + (_bkPos.y - cameraTarget.y) / zc,
+          cameraTarget.z + (_bkPos.z - cameraTarget.z) / zc + bookPan.z
+        );
+        _bkTgt.set(cameraTarget.x + bookPan.x, cameraTarget.y, cameraTarget.z + bookPan.z);
+        camera.lookAt(_bkTgt);
+        renderer.render(scene, camera);
+        camera.position.copy(_bkPos);
+      } else {
+        renderer.render(scene, camera);
+      }
     }
 
     function handleMainResize() {

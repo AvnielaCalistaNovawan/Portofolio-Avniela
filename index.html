@@ -3357,7 +3357,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
     async function startRealWebcam() {
       try {
-        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         const vid = document.getElementById('webcam-video');
         vid.srcObject = webcamStream;
         vid.classList.remove('hidden');
@@ -3399,7 +3399,9 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         ctx.save();
         ctx.translate(600, 0);
         ctx.scale(-1, 1);
-        ctx.drawImage(vid, 0, 0, 600, 600);
+        const vw = vid.videoWidth || 600, vh = vid.videoHeight || 600;
+        const side = Math.min(vw, vh);
+        ctx.drawImage(vid, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 600, 600);
         ctx.restore();
         vid.classList.add('hidden');
         c.classList.remove('hidden');
@@ -3410,8 +3412,16 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         ctx.fillText(`CAPTURED · ${new Date().toLocaleTimeString('id-ID')}`, 175, 380);
       }
 
-      const tex = new THREE.CanvasTexture(c);
+      const pc = document.createElement('canvas');
+      pc.width = 460; pc.height = 540;
+      const pg = pc.getContext('2d');
+      pg.fillStyle = '#FAF7F0'; pg.fillRect(0, 0, 460, 540);
+      pg.drawImage(c, 0, 0, 600, 600, 22, 22, 416, 416);
+      pg.fillStyle = '#2B2622'; pg.font = 'italic 500 30px "Newsreader", Georgia, serif'; pg.textAlign = 'center';
+      pg.fillText("Avniela's Studio Snap ✦", 230, 495);
+      const tex = new THREE.CanvasTexture(pc);
       tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       deskPolaroidMat.map = tex;
       deskPolaroidMat.needsUpdate = true;
 

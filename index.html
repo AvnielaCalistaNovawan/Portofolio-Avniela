@@ -1990,9 +1990,19 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
     const deskPolaroidMat = new THREE.MeshBasicMaterial({ color: '#FAF7F0' });
     const deskPolaroidMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.012, 0.54), deskPolaroidMat);
-    deskPolaroidMesh.position.set(0.66, 0.012, 0.22);
-    deskPolaroidMesh.rotation.y = -0.22;
-    cameraGroup.add(deskPolaroidMesh);
+    // Polaroid disandarkan berdiri (bukan rebah) supaya foto terlihat utuh dari kamera pandang
+    const POLA_TILT = 1.0, POLA_Y = 0.236;
+    const deskPolaroidGroup = new THREE.Group();
+    deskPolaroidGroup.position.set(0.66, 0, 0.22);
+    deskPolaroidGroup.rotation.y = -0.22;
+    cameraGroup.add(deskPolaroidGroup);
+    deskPolaroidMesh.rotation.x = POLA_TILT;
+    deskPolaroidMesh.position.set(0, POLA_Y, 0);
+    deskPolaroidGroup.add(deskPolaroidMesh);
+    const polaLeg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.012, 0.3), new THREE.MeshStandardMaterial({ color: '#E7DCC8', roughness: 0.7 }));
+    polaLeg.rotation.x = -0.58;
+    polaLeg.position.set(0, 0.12, -0.2);
+    deskPolaroidGroup.add(polaLeg);
     registerInteractive(cameraGroup, 'camera');
 
     // Pantone Color Swatch Fan (Front Right)
@@ -3425,7 +3435,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       deskPolaroidMat.map = tex;
       deskPolaroidMat.needsUpdate = true;
 
-      gsap.fromTo(deskPolaroidMesh.position, { y: 0.16 }, { y: 0.012, duration: 0.6, ease: 'bounce.out' });
+      gsap.fromTo(deskPolaroidMesh.position, { y: POLA_Y + 0.22 }, { y: POLA_Y, duration: 0.7, ease: 'bounce.out' });
       showToast('Foto Polaroid tercetak di meja studio 3D!');
     }
 

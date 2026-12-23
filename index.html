@@ -5482,5 +5482,43 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     }
   })();
 </script>
+<style>
+  #guide { display: none; }
+  @media (max-width: 700px) and (orientation: portrait) {
+    #guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translateX(-50%); z-index: 30; width: max-content; max-width: calc(100vw - 24px); padding: 10px 14px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-bg); backdrop-filter: blur(14px); color: var(--text-primary); font-size: 12.5px; text-align: center; box-shadow: 0 8px 24px rgba(60,40,20,.12); }
+    #guide[hidden] { display: none; }
+    #guide span { flex-basis: 100%; }
+    #guide button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-border); font-weight: 700; cursor: pointer; }
+    #guide .main { background: var(--accent); border-color: var(--accent); color: #fff; }
+    #dock-portfolio { position: relative; border: 1.5px solid var(--accent) !important; }
+    #dock-portfolio::before { content: ''; position: absolute; top: 2px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  }
+</style>
+<div id="guide" data-no-translate hidden><span></span><button type="button" class="main"></button><button type="button" class="alt"></button></div>
+<script>
+  (() => {
+    const box = document.getElementById('guide'), text = box.querySelector('span'), main = box.querySelector('.main'), alt = box.querySelector('.alt');
+    const el = document.documentElement, canFull = !!el.requestFullscreen;
+    let step = 1;
+    const copy = {
+      id: [['Mau tampilan lebih luas? Miringkan HP.', canFull ? 'Layar penuh' : 'Oke', 'Tetap tegak'], ['👆 Ketuk benda di meja untuk melihat isinya', 'Lihat portofolio →', 'Mengerti']],
+      en: [['Want a wider view? Rotate your phone.', canFull ? 'Full screen' : 'OK', 'Stay upright'], ['👆 Tap the objects on the desk to explore', 'View portfolio →', 'Got it']]
+    };
+    main.onclick = async () => {
+      if (step === 1) {
+        step = 2;
+        if (canFull) { try { await el.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) {} }
+      } else { step = 3; openFormalProfile(); }
+    };
+    alt.onclick = () => { step++; };
+    setInterval(() => {
+      const ready = step < 3 && isIntroComplete && !isOpeningActive && !isBookMode && !document.querySelector('.fluid-overlay.is-active');
+      box.hidden = !ready;
+      if (!ready) return;
+      const t = copy[document.body.dataset.ui === 'id' ? 'id' : 'en'][step - 1];
+      if (text.textContent !== t[0]) [text.textContent, main.textContent, alt.textContent] = t;
+    }, 300);
+  })();
+</script>
 </body>
 </html>

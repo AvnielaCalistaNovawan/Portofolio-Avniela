@@ -5407,37 +5407,79 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     }, 400);
   })();
 </script>
+
 <style>
-  #rot-tip { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); transform: translateX(-50%); z-index: 45; width: min(300px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-bg); backdrop-filter: blur(14px); color: var(--text-primary); text-align: center; box-shadow: 0 14px 34px rgba(60,40,20,.16); }
-  #rot-tip[hidden] { display: none; }
-  #rot-tip b { display: block; font: 500 18px 'Newsreader', Georgia, serif; }
-  #rot-tip p { font-size: 12px; color: var(--text-secondary); margin: 4px 0 12px; }
-  #rot-tip button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--glass-border); font-size: 13px; font-weight: 700; cursor: pointer; }
-  #rot-tip .go { background: var(--accent); border-color: var(--accent); color: #fff; margin-right: 6px; }
+  #hud-menu, #dock-more { display: none; }
+  @media (max-width: 700px) and (orientation: portrait) {
+    #callouts-container, #pf-cta { display: none !important; }
+    #mochi-speech.pf-hide { display: none !important; }
+    /* atas: nama, EN/ID, menu */
+    #studio-hud { flex-wrap: nowrap; }
+    #studio-hud > div { justify-content: flex-end; }
+    #studio-hud:not(.menu) .hud-btn:not(#hud-menu) { display: none !important; }
+    #studio-hud.menu { flex-wrap: wrap; }
+    #language-select-hud button { font-size: 0 !important; min-width: 40px; }
+    #language-select-hud button::after { content: attr(data-language-option); text-transform: uppercase; font-size: 12px; }
+    #hud-menu { display: block; min-width: 42px; min-height: 40px; }
+    /* bawah: Studio, Book, Projects, Portfolio, More */
+    #studio-dock { justify-content: center; width: calc(100vw - 20px); max-width: 460px; overflow: visible; }
+    #studio-dock.more { flex-wrap: wrap; border-radius: 24px; }
+    #studio-dock .dock-btn { flex: 1 0 17%; padding-left: 4px; padding-right: 4px; }
+    #studio-dock .dock-extra { display: none; order: 3; }
+    #studio-dock.more .dock-extra { display: flex; flex-direction: column; align-items: center; }
+    #dock-more { display: flex; flex-direction: column; align-items: center; order: 2; }
+    #dock-portfolio { order: 1; }
+    #dock-portfolio span:not(.dock-ico) { display: none; }
+    #dock-portfolio::after { content: 'Portfolio'; }
+    #dock-more::after { content: 'More'; }
+    body[data-ui="id"] #dock-portfolio::after { content: 'Portofolio'; }
+    body[data-ui="id"] #dock-more::after { content: 'Lainnya'; }
+  }
 </style>
-<div id="rot-tip" role="dialog" aria-label="Saran tampilan" hidden>
-  <b>Miringkan HP biar lebih luas</b>
-  <p>Objek di studio jadi lebih besar dan gampang diketuk.</p>
-  <button type="button" class="go">Layar penuh</button><button type="button" class="no">Nanti aja</button>
-</div>
 <script>
   (() => {
-    const tip = document.getElementById('rot-tip'), go = tip.querySelector('.go');
-    const portraitPhone = window.matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 700px)');
-    const el = document.documentElement;
-    if (!el.requestFullscreen) { go.hidden = true; tip.querySelector('p').textContent = 'Putar HP ke samping supaya objek lebih besar.'; }
-    let done = false;
-    const close = () => { done = true; tip.hidden = true; };
-    tip.querySelector('.no').addEventListener('click', close);
-    go.addEventListener('click', async () => {
-      close();
-      try { await el.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* tidak didukung: pengguna cukup memutar HP */ }
+    const hud = document.getElementById('studio-hud'), dock = document.getElementById('studio-dock');
+    const menu = document.createElement('button');
+    menu.id = 'hud-menu'; menu.type = 'button'; menu.textContent = '☰';
+    menu.className = 'hud-btn rounded-full border shadow-sm';
+    menu.style.cssText = 'background:var(--glass-bg);border-color:var(--glass-border);color:var(--text-primary)';
+    menu.setAttribute('aria-label', 'Menu');
+    menu.onclick = () => hud.classList.toggle('menu');
+    hud.lastElementChild.appendChild(menu);
+
+    ['openAwardsModal', 'openSkillsDrawer', 'openCameraModal', 'openContactModal'].forEach(fn => dock.querySelector(`[onclick^="${fn}"]`).classList.add('dock-extra'));
+    dock.querySelector('[onclick^="openFormalProfile"]').id = 'dock-portfolio';
+    const more = document.createElement('button');
+    more.id = 'dock-more'; more.type = 'button';
+    more.className = 'dock-btn px-3.5 py-1.5 rounded-full text-xs font-medium';
+    more.innerHTML = '<span class="dock-ico">⋯</span>';
+    dock.appendChild(more);
+    dock.addEventListener('click', e => {
+      if (e.target.closest('#dock-more')) dock.classList.toggle('more');
+      else if (e.target.closest('.dock-btn')) dock.classList.remove('more');
     });
-    setInterval(() => {
-      if (done) return;
-      const ready = isIntroComplete && !isOpeningActive && !isBookMode && !document.querySelector('.fluid-overlay.is-active');
-      tip.hidden = !(ready && portraitPhone.matches);
-    }, 500);
+
+    // Teks tombol portofolio mengikuti pilihan bahasa
+    const cta = document.getElementById('pf-cta');
+    cta.setAttribute('data-no-translate', '');
+    const syncLang = () => {
+      const lang = document.querySelector('[data-language-option="id"][aria-pressed="true"]') ? 'id' : 'en';
+      if (document.body.dataset.ui === lang) return;
+      document.body.dataset.ui = lang;
+      cta.querySelector('b').textContent = lang === 'id' ? 'Lihat Portofolio Lengkap' : 'View Full Portfolio';
+      cta.querySelector('small').textContent = lang === 'id' ? 'Proyek, prestasi, dan sertifikat' : 'Projects, awards, and certificates';
+    };
+    syncLang();
+    setInterval(syncLang, 400);
+
+    // Balon Mochi hilang sendiri di HP
+    const speech = document.getElementById('mochi-speech');
+    if (speech) {
+      let timer;
+      const show = () => { speech.classList.remove('pf-hide'); clearTimeout(timer); timer = setTimeout(() => speech.classList.add('pf-hide'), 5000); };
+      new MutationObserver(show).observe(speech, { childList: true, subtree: true, characterData: true });
+      const wait = setInterval(() => { if (isIntroComplete && !isOpeningActive) { clearInterval(wait); show(); } }, 500);
+    }
   })();
 </script>
 </body>

@@ -1627,7 +1627,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     function fitK(neededWidth, dist, maxK = 3.4) {
       const vf = THREE.MathUtils.degToRad(viewFov());
       const visW = 2 * Math.tan(vf / 2) * dist * (window.innerWidth / window.innerHeight);
-      return Math.max(1, Math.min(maxK, neededWidth / visW));
+      const zoom = (window.innerWidth / window.innerHeight < 0.8) && neededWidth > 4.5 ? 0.85 : 1;
+      return Math.max(1, Math.min(maxK, neededWidth * zoom / visW));
     }
 
     // Semua "pose" kamera: target + offset dari target + lebar objek yang harus terlihat.
@@ -5235,7 +5236,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         tl.call(() => document.getElementById('title-intro').classList.add('show'), null, 2.05);
         tl.to({}, { duration: 1.6 }, 2.4);
 
-        tl.to(mochiLoaderGroup.position, { x: nameStartX + nameWidth + 1.0, z: 0.05, duration: 0.52, ease: 'power2.inOut' }, 1.15);
+        tl.to(mochiLoaderGroup.position, { x: (window.innerWidth / window.innerHeight < 0.8) ? -0.14 : nameStartX + nameWidth + 1.0, y: (window.innerWidth / window.innerHeight < 0.8) ? -1.25 : 0, z: (window.innerWidth / window.innerHeight < 0.8) ? 0.3 : 0.05, duration: 0.52, ease: 'power2.inOut' }, 1.15);
         tl.to(mochiLoaderGroup.rotation, { y: -0.22, duration: 0.35, ease: 'power2.out' }, 1.5);
         tl.to(leftArmPivot.rotation, { x: -0.2, z: -0.25, duration: 0.25 }, 1.55);
         tl.to(rightArmPivot.rotation, { x: -2.4, z: 0.35, duration: 0.25 }, 1.55);
@@ -5262,7 +5263,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         requestAnimationFrame(renderLoaderFrame);
         const elapsed = lClock.getElapsedTime();
 
-        const isMovingHorizontally = mochiLoaderGroup.position.x > -4.4 && mochiLoaderGroup.position.x < nameStartX + nameWidth + 0.93;
+        const isMovingHorizontally = mochiLoaderGroup.position.x > -4.4 && mochiLoaderGroup.position.x < ((window.innerWidth / window.innerHeight < 0.8) ? -0.25 : nameStartX + nameWidth + 0.93);
         if (isMovingHorizontally) {
           const stride = Math.sin(elapsed * 26);
           leftFoot.position.z = 0.04 + stride * 0.13;
@@ -5300,7 +5301,10 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
         // Jarak kamera menyesuaikan lebar layar agar tulisan "Avniela." + Mochi selalu terlihat utuh
         const lVf = THREE.MathUtils.degToRad(lCamera.fov);
-        const dist = Math.max(8.2, 8.4 / (2 * Math.tan(lVf / 2) * lCamera.aspect));
+        const tegak = lCamera.aspect < 0.8;
+        floorCatcher.visible = baseLine.visible = !tegak;
+        lCamLookAt.y = tegak ? 0 : 0.45;
+        const dist = Math.max(tegak ? 6 : 8.2, (tegak ? nameWidth + 0.8 : 8.4) / (2 * Math.tan(lVf / 2) * lCamera.aspect));
         const targetCamX = Math.sin(camYaw) * dist + normalizedMouse.x * 0.22;
         const targetCamY = 0.45 + Math.sin(camPitch) * dist;
         const targetCamZ = Math.cos(camYaw) * Math.cos(camPitch) * dist;
@@ -5360,14 +5364,17 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
   </script>
 <style>
   /* Ajakan membuka portofolio */
-  #pf-cta { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border: 0; border-radius: 999px; background: #1C1917; color: #FAF7F0; text-align: left; cursor: pointer; box-shadow: 0 14px 34px rgba(28,25,23,.28); opacity: 0; visibility: hidden; transform: translateY(16px); transition: .5s cubic-bezier(.16,1,.3,1); }
+  #pf-cta { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-bg); backdrop-filter: blur(14px); color: var(--text-primary); text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgba(60,40,20,.10); opacity: 0; visibility: hidden; transform: translateY(12px); transition: .5s cubic-bezier(.16,1,.3,1); }
   #pf-cta.on { opacity: 1; visibility: visible; transform: none; }
-  #pf-cta i { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg,#FF8FB1,#FFC24B); font-style: normal; }
-  #pf-cta i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #FF8FB1; animation: pfPing 1.8s ease-out infinite; }
-  #pf-cta.seen i::after { display: none; }
-  #pf-cta b { display: block; font-size: 13px; }
-  #pf-cta small { display: block; font-size: 11px; opacity: .72; }
-  @keyframes pfPing { from { transform: scale(1); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
+  #pf-cta:hover { border-color: var(--accent); transform: translateY(-2px); }
+  #pf-cta b { display: block; font: 500 17px/1.25 'Newsreader', Georgia, serif; }
+  #pf-cta small { display: block; font-size: 11px; color: var(--text-secondary); }
+  #pf-cta i { font-style: normal; font-size: 18px; color: var(--accent); transition: transform .3s; }
+  #pf-cta:hover i { transform: translateX(3px); }
+  /* titik kecil sebagai penanda, hilang setelah dibuka */
+  #pf-cta::before { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: pfDot 2.4s ease-in-out infinite; }
+  #pf-cta.seen::before { display: none; }
+  @keyframes pfDot { 50% { opacity: .35; transform: scale(.75); } }
 
   /* Tampilan portofolio yang lebih modern */
   #fp-bar { position: absolute; top: 58px; left: 0; height: 3px; width: 100%; z-index: 4; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg,#FF8FB1,#FFC24B,#4FBF9F,#5AA9E6); }
@@ -5379,10 +5386,10 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
   #formal-profile .fp-h { font-size: clamp(30px, 4vw, 42px); }
   #formal-profile .fp-sec { padding-top: 70px; }
   @media (max-width: 640px) { #pf-cta small { display: none; } }
-  @media (prefers-reduced-motion: reduce) { #pf-cta i::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #pf-cta::before { animation: none; } }
   @media print { #pf-cta, #fp-bar { display: none !important; } }
 </style>
-<button id="pf-cta" type="button"><i>📄</i><span><b>Lihat Portofolio Lengkap</b><small>Proyek, prestasi, dan sertifikat</small></span></button>
+<button id="pf-cta" type="button"><span><b>Lihat Portofolio Lengkap</b><small>Proyek, prestasi, dan sertifikat</small></span><i aria-hidden="true">→</i></button>
 <script>
   (() => {
     const cta = document.getElementById('pf-cta');
@@ -5398,6 +5405,39 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       const busy = !isIntroComplete || isOpeningActive || isBookMode || document.querySelector('.fluid-overlay.is-active');
       cta.classList.toggle('on', !busy);
     }, 400);
+  })();
+</script>
+<style>
+  #rot-tip { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); transform: translateX(-50%); z-index: 45; width: min(300px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-bg); backdrop-filter: blur(14px); color: var(--text-primary); text-align: center; box-shadow: 0 14px 34px rgba(60,40,20,.16); }
+  #rot-tip[hidden] { display: none; }
+  #rot-tip b { display: block; font: 500 18px 'Newsreader', Georgia, serif; }
+  #rot-tip p { font-size: 12px; color: var(--text-secondary); margin: 4px 0 12px; }
+  #rot-tip button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--glass-border); font-size: 13px; font-weight: 700; cursor: pointer; }
+  #rot-tip .go { background: var(--accent); border-color: var(--accent); color: #fff; margin-right: 6px; }
+</style>
+<div id="rot-tip" role="dialog" aria-label="Saran tampilan" hidden>
+  <b>Miringkan HP biar lebih luas</b>
+  <p>Objek di studio jadi lebih besar dan gampang diketuk.</p>
+  <button type="button" class="go">Layar penuh</button><button type="button" class="no">Nanti aja</button>
+</div>
+<script>
+  (() => {
+    const tip = document.getElementById('rot-tip'), go = tip.querySelector('.go');
+    const portraitPhone = window.matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 700px)');
+    const el = document.documentElement;
+    if (!el.requestFullscreen) { go.hidden = true; tip.querySelector('p').textContent = 'Putar HP ke samping supaya objek lebih besar.'; }
+    let done = false;
+    const close = () => { done = true; tip.hidden = true; };
+    tip.querySelector('.no').addEventListener('click', close);
+    go.addEventListener('click', async () => {
+      close();
+      try { await el.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) { /* tidak didukung: pengguna cukup memutar HP */ }
+    });
+    setInterval(() => {
+      if (done) return;
+      const ready = isIntroComplete && !isOpeningActive && !isBookMode && !document.querySelector('.fluid-overlay.is-active');
+      tip.hidden = !(ready && portraitPhone.matches);
+    }, 500);
   })();
 </script>
 </body>

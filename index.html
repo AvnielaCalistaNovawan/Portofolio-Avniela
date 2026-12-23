@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Avniela Calista Novawan — 3D Interactive Spatial Portfolio</title>
+  <meta name="description" content="Jelajahi studio 3D dan lihat proyek, prestasi, serta sertifikat Avniela." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://portofolio-avniela.vercel.app/" />
+  <meta property="og:title" content="Avniela Calista Novawan · Portfolio Studio" />
+  <meta property="og:description" content="Jelajahi studio 3D dan lihat proyek, prestasi, serta sertifikat Avniela." />
+  <meta property="og:image" content="https://portofolio-avniela.vercel.app/preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -260,7 +269,7 @@
     #title-intro b { display: inline-block; opacity: 0; }
     #title-intro.show b { animation: tiDrop 0.7s var(--d) cubic-bezier(0.22, 1, 0.36, 1) both; }
     .ti-orn { display: block; width: clamp(150px, 22vw, 270px); margin: 2px auto 0; opacity: 0; }
-    #title-intro.show .ti-orn { animation: tiFade 0.7s 0.6s both; }
+    #title-intro.show .ti-orn { animation: tiFade 0.5s 0.3s both; }
     @keyframes tiFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes tiDrop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { #title-intro p, #title-intro b { animation-duration: 0.01s; } }
@@ -578,7 +587,7 @@
     <canvas id="loader-3d-canvas"></canvas>
     <div id="title-intro" data-no-translate aria-label="Avniela Calista presents Portfolio Studio">
       <p><strong>AVNIELA CALISTA</strong> presents</p>
-      <div aria-hidden="true"><span class="ti-word"><b style="--d:0.00s">P</b><b style="--d:0.05s">o</b><b style="--d:0.10s">r</b><b style="--d:0.15s">t</b><b style="--d:0.20s">f</b><b style="--d:0.25s">o</b><b style="--d:0.30s">l</b><b style="--d:0.35s">i</b><b style="--d:0.40s">o</b></span><span class="ti-word"><b style="--d:0.45s">S</b><b style="--d:0.50s">t</b><b style="--d:0.55s">u</b><b style="--d:0.60s">d</b><b style="--d:0.65s">i</b><b style="--d:0.70s">o</b></span></div>
+      <div aria-hidden="true"><span class="ti-word"><b style="--d:0.00s">P</b><b style="--d:0.03s">o</b><b style="--d:0.05s">r</b><b style="--d:0.07s">t</b><b style="--d:0.10s">f</b><b style="--d:0.12s">o</b><b style="--d:0.15s">l</b><b style="--d:0.17s">i</b><b style="--d:0.20s">o</b></span><span class="ti-word"><b style="--d:0.23s">S</b><b style="--d:0.25s">t</b><b style="--d:0.28s">u</b><b style="--d:0.30s">d</b><b style="--d:0.33s">i</b><b style="--d:0.35s">o</b></span></div>
       <svg class="ti-orn" viewBox="0 0 240 20" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round">
         <path d="M14 11q10-7 20 0t20 0t20 0t20 0" stroke="#4FBF9F"/>
         <path d="M146 11q10-7 20 0t20 0t20 0t20 0" stroke="#A98BE0"/>
@@ -5233,8 +5242,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
         tl.to(accentDot.scale, { x: 1, y: 1, z: 1, duration: 0.32, ease: 'elastic.out(1, 0.55)' }, 1.25);
         document.getElementById('title-intro').classList.remove('show');
-        tl.call(() => document.getElementById('title-intro').classList.add('show'), null, 2.05);
-        tl.to({}, { duration: 1.6 }, 2.4);
+        tl.call(() => document.getElementById('title-intro').classList.add('show'), null, 1.5);
+        tl.to({}, { duration: 1.0 }, 2.4);
 
         tl.to(mochiLoaderGroup.position, { x: (window.innerWidth / window.innerHeight < 0.8) ? -0.14 : nameStartX + nameWidth + 1.0, y: (window.innerWidth / window.innerHeight < 0.8) ? -1.25 : 0, z: (window.innerWidth / window.innerHeight < 0.8) ? 0.3 : 0.05, duration: 0.52, ease: 'power2.inOut' }, 1.15);
         tl.to(mochiLoaderGroup.rotation, { y: -0.22, duration: 0.35, ease: 'power2.out' }, 1.5);

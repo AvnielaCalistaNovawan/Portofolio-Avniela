@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,9 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -251,6 +252,18 @@
       z-index: 1;
       cursor: grab;
     }
+
+    #title-intro { position: absolute; left: 50%; top: 28%; transform: translate(-50%, -100%); z-index: 2; pointer-events: none; text-align: center; white-space: nowrap; color: #3A3340; }
+    #title-intro p { font: 700 clamp(10px, 1.4vw, 15px) 'Nunito', sans-serif; letter-spacing: 0.08em; margin-bottom: 4px; opacity: 0; }
+    #title-intro.show p { animation: tiFade 0.7s both; }
+    #title-intro div { display: flex; gap: 0.35em; justify-content: center; font: 800 clamp(24px, 4.2vw, 52px)/1.1 'Newsreader', Georgia, serif; }
+    #title-intro b { display: inline-block; opacity: 0; }
+    #title-intro.show b { animation: tiDrop 0.7s var(--d) cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ti-orn { display: block; width: clamp(150px, 22vw, 270px); margin: 2px auto 0; opacity: 0; }
+    #title-intro.show .ti-orn { animation: tiFade 0.7s 0.6s both; }
+    @keyframes tiFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes tiDrop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { #title-intro p, #title-intro b { animation-duration: 0.01s; } }
 
     #loader-3d-canvas:active {
       cursor: grabbing;
@@ -501,6 +514,53 @@
       #mochi-speech .mochi-bubble { transition: opacity 0.2s ease; transform: none; }
       .callout-dot::after, #mochi-speech .mochi-typing i, #mochi-speech.is-talking .mochi-avatar { animation: none; }
     }
+  
+    .language-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex: none;
+      padding: 3px;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .language-switch button {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 11px 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .language-switch button:hover { transform: translateY(-1px); }
+    .language-switch button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+    @media (max-width: 640px) {
+      #studio-hud .language-switch button { padding: 8px 9px; font-size: 10px; }
+      #opening-overlay .language-switch button { padding: 6px 8px; font-size: 10px; }
+    }
+    body.language-switching #opening-overlay,
+    body.language-switching #studio-hud,
+    body.language-switching #studio-dock,
+    body.language-switching #callouts-container,
+    body.language-switching #book-controls,
+    body.language-switching #mochi-speech,
+    body.language-switching #toast-box,
+    body.language-switching .fluid-overlay {
+      opacity: 0 !important;
+      transition: opacity .14s ease !important;
+      pointer-events: none !important;
+    }
   </style>
 </head>
 <body>
@@ -516,6 +576,16 @@
   <!-- =================================================================== -->
   <div id="preloader" class="fixed inset-0 z-50 overflow-hidden">
     <canvas id="loader-3d-canvas"></canvas>
+    <div id="title-intro" data-no-translate aria-label="Avniela Calista presents Portfolio Studio">
+      <p><strong>AVNIELA CALISTA</strong> presents</p>
+      <div aria-hidden="true"><span class="ti-word"><b style="--d:0.00s">P</b><b style="--d:0.05s">o</b><b style="--d:0.10s">r</b><b style="--d:0.15s">t</b><b style="--d:0.20s">f</b><b style="--d:0.25s">o</b><b style="--d:0.30s">l</b><b style="--d:0.35s">i</b><b style="--d:0.40s">o</b></span><span class="ti-word"><b style="--d:0.45s">S</b><b style="--d:0.50s">t</b><b style="--d:0.55s">u</b><b style="--d:0.60s">d</b><b style="--d:0.65s">i</b><b style="--d:0.70s">o</b></span></div>
+      <svg class="ti-orn" viewBox="0 0 240 20" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round">
+        <path d="M14 11q10-7 20 0t20 0t20 0t20 0" stroke="#4FBF9F"/>
+        <path d="M146 11q10-7 20 0t20 0t20 0t20 0" stroke="#A98BE0"/>
+        <path d="M120 17c-14-8-9-17 0-10c9-7 14 2 0 10z" fill="#FF8FB1"/>
+        <path d="M103 4l2 5l5 2l-5 2l-2 5l-2-5l-5-2l5-2zM137 4l2 5l5 2l-5 2l-2 5l-2-5l-5-2l5-2z" fill="#FFC24B"/>
+      </svg>
+    </div>
   </div>
 
 
@@ -531,6 +601,7 @@
         <span class="hidden sm:inline">STUDIO ARCHIVE · JEMBER, INDONESIA</span><span class="sm:hidden">STUDIO ARCHIVE</span>
       </div>
       <div class="flex items-center gap-2 pointer-events-auto">
+        <div id="language-select-opening" class="language-switch" data-no-translate role="group" aria-label="Language"><button type="button" data-language-option="en" aria-pressed="false" onclick="setSiteLanguage('en')">English</button><button type="button" data-language-option="id" aria-pressed="false" onclick="setSiteLanguage('id')">Bahasa Indonesia</button></div>
         <span id="opening-clock" class="hidden sm:inline-block font-mono-tech text-[11px] px-3.5 py-1.5 rounded-full bg-[#FAF7F0]/90 text-[#1C1917] border border-black/10 shadow-sm backdrop-blur-md">00:00 / 00:04</span>
         <button onclick="skipOpeningIntro()" class="px-4 py-1.5 rounded-full bg-[#FAF7F0]/90 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FAF7F0] border border-black/10 shadow-sm text-[11px] font-mono-tech font-semibold transition flex items-center gap-1.5 backdrop-blur-md cursor-pointer">
           <span>Lewati</span>
@@ -593,6 +664,7 @@
 
     <!-- Right Controls -->
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div id="language-select-hud" class="language-switch" data-no-translate role="group" aria-label="Language"><button type="button" data-language-option="en" aria-pressed="false" onclick="setSiteLanguage('en')">English</button><button type="button" data-language-option="id" aria-pressed="false" onclick="setSiteLanguage('id')">Bahasa Indonesia</button></div>
       <button onclick="replayOpeningIntro()" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)" aria-label="Showreel" title="Showreel"><span>🎬</span><span class="hud-label">Showreel</span></button>
       <button onclick="toggleCallouts()" id="btn-toggle-callouts" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--accent); color: var(--text-primary)" aria-label="Label" title="Label"><span>🏷️</span><span class="hud-label">Sembunyikan Label</span></button>
       <button onclick="toggleAutoOrbit()" id="btn-orbit" class="hud-btn px-3 py-2 rounded-full text-xs font-medium border shadow-sm backdrop-blur-md transition cursor-pointer" style="background: var(--glass-bg); border-color: var(--glass-border); color: var(--text-primary)" aria-label="Jelajah" title="Jelajah"><span>🧭</span><span class="hud-label">Jelajah</span></button>
@@ -1278,6 +1350,159 @@
     Tersalin!
   </div>
 
+<script>
+(() => {
+  const pairs = [["3D Interactive Spatial Portfolio", "3D Interactive Spatial Portfolio"], ["Lewati", "Skip"], ["Masuk Studio", "Enter Studio"], ["Sembunyikan Label", "Hide Labels"], ["Tampilkan Label", "Show Labels"], ["Jelajah", "Explore"], ["Berhenti", "Stop"], ["Malam", "Night"], ["Siang", "Day"], ["Buka Buku Portofolio (8 Hal)", "Open Portfolio Book (8 Pages)"], ["Karya & Video Demo Proyek", "Projects & Demo Videos"], ["Piala & Galeri Sertifikat Asli", "Awards & Certificate Gallery"], ["Jepret Foto Polaroid Studio", "Take a Studio Polaroid"], ["Keahlian Teknis & AI Workflow", "Technical Skills & AI Workflow"], ["Sapa Mochi!", "Say hi to Mochi!"], ["Profil Formal (CV Lengkap)", "Formal Profile (Full CV)"], ["Lampu Studio (Siang / Malam)", "Studio Light (Day / Night)"], ["← Sebelumnya", "← Previous"], ["Berikutnya →", "Next →"], ["Halaman 1–2 · Profil & Proyek", "Pages 1–2 · Profile & Projects"], ["Zoom 1.7x", "Zoom 1.7x"], ["Zoom 1x", "Zoom 1x"], ["Mode Baca HD", "HD Reading Mode"], ["Baca", "Read"], ["Pasang Fotomu", "Add Your Photo"], ["Foto", "Photo"], ["Tutup Buku", "Close Book"], ["Tutup", "Close"], ["Buku 8 Hal", "8-Page Book"], ["Buku", "Book"], ["Karya & Video", "Projects & Videos"], ["Karya", "Projects"], ["Prestasi & Sertif", "Awards & Certificates"], ["Prestasi", "Awards"], ["Keahlian & Demo", "Skills & Demos"], ["Skill", "Skills"], ["Jepret Foto", "Take a Photo"], ["Profil Formal", "Formal Profile"], ["Kontak", "Contact"], ["Karya Pilihan & Proyek", "Selected Work & Projects"], ["Klik salah satu proyek di bawah untuk mengganti tampilan layar", "Select a project below to update the"], ["Studio Monitor 3D", "3D Studio Monitor"], ["& memutar pratinjau animasi karyanya:", "& play its animated preview:"], ["Jeda", "Pause"], ["🎬 Video Proyek", "🎬 Project Video"], ["Presensi Real-Time QR & Geolocation · Juara 1 EPIM-TI Polije 2026", "Real-Time QR & Geolocation Attendance · 1st Place, EPIM-TI Polije 2026"], ["Tim Smart Attendance · SMK Negeri 3 Jember", "Smart Attendance Team · SMK Negeri 3 Jember"], ["Merancang dan mengembangkan aplikasi presensi digital berbasis web real-time yang inovatif, fungsional, dan estetis—meraih Juara 1 Kategori Web Programming (JTI Politeknik Negeri Jember).", "Designed and developed an innovative, functional, and polished real-time web attendance app, winning 1st Place in Web Programming at JTI Politeknik Negeri Jember."], ["Aplikasi web full-stack menggunakan Laravel dan PHP dengan fitur autentikasi pengguna, kalkulator jejak karbon harian, modul edukasi lingkungan, serta papan peringkat pengguna.", "A full-stack Laravel and PHP web app with user authentication, a daily carbon footprint calculator, environmental learning modules, and a user leaderboard."], ["Website profil kafe dan katalog menu interaktif (Waecicu Cafe) serta situs portofolio pengembang perangkat lunak responsif yang menampilkan karya RPL dan publikasi akademik.", "A cafe profile and interactive menu catalog for Waecicu Cafe, plus a responsive software developer portfolio featuring software engineering projects and academic publications."], ["Baca detail lengkap di Halaman 3–4 Buku →", "Read the full details on Book Pages 3–4 →"], ["Keahlian Teknis & Alur Kerja AI", "Technical Skills & AI Workflow"], ["📹 Unggah Video", "📹 Upload Video"], ["Klik kartu keahlian di bawah untuk mengganti bab video demo", "Select a skill card below to change the demo video chapter"], ["Pengembangan aplikasi web dinamis dengan PHP, Laravel, HTML5, CSS3, dan JavaScript yang terstruktur.", "Building dynamic web applications with PHP, Laravel, HTML5, CSS3, and well-structured JavaScript."], ["Kontrol versi kolaboratif menggunakan Git & GitHub, manajemen basis data relasional MySQL, Laragon, dan VS Code.", "Collaborative version control with Git and GitHub, relational database management with MySQL, Laragon, and VS Code."], ["Integrasi alur kerja AI dalam riset visual, prototyping cepat, dan evaluasi desain antarmuka responsif.", "Integrating AI into visual research, rapid prototyping, and responsive interface design evaluation."], ["Penulisan karya ilmiah berbahasa Inggris terindeks Google Scholar (IJOSSH, 2024 · 5 sitasi).", "English-language academic writing indexed by Google Scholar (IJOSSH, 2024 · 5 citations)."], ["Bahasa:", "Languages:"], ["Indonesia (Native) · English (Upper-Intermediate / CEFR B2)", "Indonesian (Native) · English (Upper-Intermediate / CEFR B2)"], ["IELTS Simulation (LKP TEXAS Jember, Nov 2025):", "IELTS Simulation (LKP TEXAS Jember, Nov 2025):"], ["Profil Google Scholar ↗", "Google Scholar Profile ↗"], ["Lihat Transkrip & Publikasi di Halaman 7 Buku →", "See the Transcript & Publication on Book Page 7 →"], ["Prestasi, Olimpiade & Sertifikasi Asli", "Awards, Olympiads & Original Certificates"], ["Semua gambar di bawah adalah foto/scan", "All images below are photos/scans of"], ["dokumen asli", "original documents"], [". Klik untuk memperbesar. Data pribadi seperti NISN dan tanggal lahir sengaja disamarkan.", ". Click to enlarge. Personal details such as the national student ID and birth date have been obscured."], ["Web Programming — EPIM-TI (2026)", "Web Programming — EPIM-TI (2026)"], ["Tim Smart Attendance · SMK Negeri 3 Jember — Jurusan Teknologi Informasi Politeknik Negeri Jember.", "Smart Attendance Team · SMK Negeri 3 Jember — Department of Information Technology, Politeknik Negeri Jember."], ["Detail", "Details"], ["📷 Ganti Foto", "📷 Change Photo"], ["English Olympiad — BIG SMK Jatim Cup 3", "English Olympiad — BIG SMK Jatim Cup 3"], ["Seleksi Kabupaten Jember · MGMP Bahasa Inggris SMK Jatim & FIB Universitas Brawijaya (Sept 2026).", "Jember Regency selection · East Java Vocational English Teachers Association & Faculty of Cultural Studies, Universitas Brawijaya (Sep 2026)."], ["Medali Emas Bahasa Inggris — IYFEST", "English Gold Medal — IYFEST"], ["Juara 1 Tingkat Nasional (Predikat A+) · Pemuda Sains Indonesia #2 — Indonesian Youth Festival (Maret 2025).", "1st Place nationally (A+ rating) · Pemuda Sains Indonesia #2 — Indonesian Youth Festival (March 2025)."], ["🔍 Perbesar", "🔍 Enlarge"], ["LKP TEXAS Jember · Writing 7.5, Reading 7.0, Speaking 6.0, Listening 4.5 (23 Nov 2025). Hasil simulasi, berlaku 6 bulan.", "LKP TEXAS Jember · Writing 7.5, Reading 7.0, Speaking 6.0, Listening 4.5 (Nov 23, 2025). Practice test results, valid for 6 months."], ["Harapan 2 Tingkat Nasional (Predikat A+) · Pemuda Sains Indonesia #2 — Indonesian Youth Festival (Maret 2025).", "2nd Runner-Up nationally (A+ rating) · Pemuda Sains Indonesia #2 — Indonesian Youth Festival (March 2025)."], ["Peserta peringkat 5 dengan nilai 148 dari 195 · 16–20 Juni 2025.", "5th place participant with a score of 148 out of 195 · June 16–20, 2025."], ["Transkrip Nilai Semester 1–5", "Academic Transcript, Semesters 1–5"], ["SMK Negeri 3 Jember (4 Nov 2026). IPK kumulatif 86,50 · rata-rata Semester 5: 91,88.", "SMK Negeri 3 Jember (Nov 4, 2026). Cumulative GPA: 86.50 · Semester 5 average: 91.88."], ["Publikasi Google Scholar:", "Google Scholar publication:"], ["5 Sitasi", "5 Citations"], ["Baca di Halaman 5–6 Buku →", "Read on Book Pages 5–6 →"], ["Piagam Penghargaan", "Award Certificate"], ["Detail Sertifikat", "Certificate Details"], ["Klik gambar atau", "Click the image or"], ["seret & lepas (drag & drop)", "drag and drop"], ["file foto/scan sertifikat aslimu ke sini (tersimpan otomatis)", "your original certificate photo/scan here (saved automatically)"], ["📷 Unggah Foto Sertifikat Asli", "📷 Upload Original Certificate Photo"], ["↺ Kembalikan ke bukti asli", "↺ Restore Original Certificate"], ["Tutup Pratinjau", "Close Preview"], ["Jepret Polaroid Studio", "Studio Polaroid Photo"], ["🎥 Nyalakan Kamera Asli", "🎥 Turn On Camera"], ["📸 Jepret (3s)", "📸 Capture (3s)"], ["⬇ Unduh PNG", "⬇ Download PNG"], ["Hubungi Avniela", "Contact Avniela"], ["Salin", "Copy"], ["Buka ↗", "Open ↗"], ["✕ Tutup", "✕ Close"], ["✦ Profil Formal", "✦ Formal Profile"], ["🖨 Cetak / PDF", "🖨 Print / PDF"], ["Portofolio Formal · 2026", "Formal Portfolio · 2026"], ["Visual Analyst · UI/UX Designer · Siswi Rekayasa Perangkat Lunak, SMK Negeri 3 Jember", "Visual Analyst · UI/UX Designer · Software Engineering Student, SMK Negeri 3 Jember"], ["KLIK KARTU UNTUK MEMBALIK", "CLICK THE CARD TO FLIP IT"], ["© 2026 Avniela Calista Novawan · Jember, Jawa Timur", "© 2026 Avniela Calista Novawan · Jember, East Java"], ["Tersalin!", "Copied!"], ["Tersalin: ", "Copied: "], ["Sampul Buku", "Book Cover"], ["Halaman 1–2 · Profil & Kepemimpinan", "Pages 1–2 · Profile & Leadership"], ["Halaman 3–4 · Proyek & GitHub", "Pages 3–4 · Projects & GitHub"], ["Halaman 5–6 · Prestasi & Olimpiade", "Pages 5–6 · Awards & Olympiads"], ["Halaman 7–8 · Transkrip, Riset & Kontak", "Pages 7–8 · Transcript, Research & Contact"], ["Sampul Belakang", "Back Cover"], ["Buku Portofolio", "Portfolio Book"], ["Klik Monitor untuk Video", "Click the Monitor for Video"], ["Klik untuk Membuka Buku →", "Click to Open the Book →"], ["PENUTUP · AVNIELA CALISTA NOVAWAN", "CLOSING · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 0", "PAGE 0"], ["Profil & Identitas", "Profile & Background"], ["Klik \"Pasang Fotomu\"", "Click \"Add Your Photo\""], ["Ringkasan Personal", "Personal Summary"], ["Siswi tingkat akhir Rekayasa Perangkat Lunak dengan rekam jejak", "Final-year Software Engineering student with a strong"], ["akademik unggul, pengalaman pengembangan web full-stack (PHP &", "academic record, full-stack web development experience (PHP &"], ["Laravel), publikasi ilmiah terindeks Google Scholar, serta prestasi", "Laravel), Google Scholar-indexed research, and achievements including"], ["Juara 1 Web Programming EPIM-TI dan Medali Emas Bahasa Inggris.", "1st Place in EPIM-TI Web Programming and an English Gold Medal."], ["Kepemimpinan & Organisasi", "Leadership & Organizations"], ["Bendahara Kelas (Class Treasurer)", "Class Treasurer"], ["Bendahara English Club", "English Club Treasurer"], ["Bendahara Perkantas & KPR", "Perkantas & KPR Treasurer"], ["Ketua (Kelas X) & Bendahara (Kelas XI)", "President (Grade 10) & Treasurer (Grade 11)"], ["SMK Negeri 3 Jember · 2024 – Sekarang", "SMK Negeri 3 Jember · 2024 – Present"], ["Regional Student Fellowship · 2025 – Sekarang", "Regional Student Fellowship · 2025 – Present"], ["Persekutuan Kristen SMKN 3 Jember · 2024 – 2026", "Christian Fellowship of SMKN 3 Jember · 2024 – 2026"], ["Mengelola dana kelas, anggaran bulanan, dan pelaporan keuangan transparan selama 3 tahun (Kelas X–XII).", "Managed class funds, monthly budgets, and transparent financial reporting for three years (Grades 10–12)."], ["Mengatur alokasi anggaran kegiatan klub serta persiapan kompetisi olimpiade Bahasa Inggris.", "Managed club activity budgets and prepared for English Olympiad competitions."], ["Koordinasi anggaran program pembinaan pelajar dan akuntabilitas arus kas komunitas.", "Coordinated budgets for student development programs and tracked community cash flow."], ["Memimpin operasional kegiatan siswa, penjadwalan acara, dan manajemen keuangan organisasi.", "Led student activities, event scheduling, and organizational financial management."], ["Mengelola dana kelas, anggaran bulanan, dan pelaporan keuangan tra", "Managed class funds, monthly budgets, and transparent financial rep"], ["nsparan selama 3 tahun (Kelas X–XII).", "orting for three years (Grades 10–12)."], ["Mengatur alokasi anggaran kegiatan klub serta persiapan kompetisi ", "Managed club activity budgets and prepared for English "], ["olimpiade Bahasa Inggris.", "Olympiad competitions."], ["Koordinasi anggaran program pembinaan pelajar dan akuntabilitas ar", "Coordinated budgets for student development programs and tracked comm"], ["us kas komunitas.", "unity cash flow."], ["Memimpin operasional kegiatan siswa, penjadwalan acara, dan manaje", "Led student activities, event scheduling, and organizational financial manage"], ["men keuangan organisasi.", "ment."], ["Proyek Perangkat Lunak (1/2)", "Software Projects (1/2)"], ["Proyek Perangkat Lunak (2/2)", "Software Projects (2/2)"], ["Sistem presensi berbasis web yang dirancang bersama Tim Smart Atte", "A web attendance system designed with the Smart Attendance Team at"], ["ndance di Politeknik Negeri Jember.", "Politeknik Negeri Jember."], ["Aplikasi web full-stack Laravel & PHP dengan autentikasi, kalkulat", "A full-stack Laravel & PHP web app with authentication, a carbon foot"], ["or emisi karbon, modul edukasi & leaderboard.", "print calculator, learning modules & a leaderboard."], ["Website portofolio responsif berbasis HTML5 & CSS3 untuk menampilk", "A responsive HTML5 & CSS3 portfolio website featuring software"], ["an proyek rekayasa perangkat lunak.", "engineering projects."], ["Situs profil kafe dan katalog menu interaktif dengan tata letak be", "A cafe profile and interactive menu catalog with a clean layout and"], ["rsih dan navigasi intuitif.", "intuitive navigation."], ["Penghargaan & Olimpiade", "Awards & Olympiads"], ["Juara 1 Web Programming (EPIM-TI)", "1st Place in Web Programming (EPIM-TI)"], ["Juara 2 English Olympiad (Jember)", "2nd Place in the English Olympiad (Jember)"], ["BIG SMK Jatim Cup 3 · MGMP Bahasa Inggris & Univ. Brawijaya", "BIG SMK Jatim Cup 3 · English Teachers Association & Universitas Brawijaya"], ["Medali Emas Nasional Bahasa Inggris (A+)", "National English Gold Medal (A+)"], ["Pemuda Sains Indonesia #2 — IYFEST (Jakarta, Maret 2025)", "Pemuda Sains Indonesia #2 — IYFEST (Jakarta, March 2025)"], ["Terima kasih", "Thank You"], ["SAMPAI JUMPA DI STUDIO ✦", "SEE YOU AT THE STUDIO ✦"], ["Publikasi Ilmiah & Nilai", "Research & Academic Results"], ["Kontak & Tautan Resmi", "Contact & Official Links"], ["Rekam Nilai Utama (SMKN 3 Jember)", "Key Academic Results (SMKN 3 Jember)"], ["Sertifikat", "Certificate"], ["Transkrip nilai", "Academic transcript"], ["Foto potretmu berhasil dipasang di Halaman 1 Buku!", "Your portrait was added to Book Page 1!"], ["Video demo proyek berhasil diputar!", "The project demo video is now playing!"], ["Video demo karya langsung jalan! Klik proyeknya untuk ganti tampilan monitor & animasinya 🖥️", "The project demo is playing! Select a project to change the monitor display and animation 🖥️"], ["Video demo aslimu berhasil diputar!", "Your video demo is now playing!"], ["Video demo teknis & AI Workflow sedang diputar! Klik bab keahliannya untuk melihat simulasi 🎨", "The technical & AI workflow demo is playing! Select a skill chapter to view its simulation 🎨"], ["Sertifikat aslimu berhasil dipasang & tersimpan permanen!", "Your original certificate photo was added and saved!"], ["Kembali ke dokumen asli", "Restored the original document"], ["Semua gambar di sini adalah dokumen asli Avniela 🏆", "These are all Avniela’s original documents 🏆"], ["Nyalakan kamera asli untuk menjepret foto Polaroid dan mencetaknya ke meja 3D! 📸", "Turn on the camera to take a Polaroid and place it on the 3D desk! 📸"], ["Kamera siap! Klik Jepret (3s) untuk berpose.", "Camera ready! Select Capture (3s) to pose."], ["Izin kamera tidak tersedia — menggunakan mode studio snapshot.", "Camera access is unavailable — using studio snapshot mode."], ["Foto Polaroid tercetak di meja studio 3D!", "Your Polaroid is on the 3D studio desk!"], ["Seret halaman untuk membalik. Scroll untuk zoom & baca lebih jelas 🔍", "Drag a page to turn it. Scroll to zoom in and read more clearly 🔍"], ["Selamat datang di Studio Avniela! Klik objek di atas meja untuk menjelajah ✨", "Welcome to Avniela’s Studio! Select an object on the desk to explore ✨"], ["Sampai jumpa di studio", "See you at the studio"], ["Siswi Rekayasa Perangkat Lunak SMK Negeri 3 Jember yang berfokus pada UI/UX, analisis visual, dan pengembangan web full-stack (PHP & Laravel). Memiliki rekam jejak akademik yang kuat, publikasi ilmiah terindeks Google Scholar, serta prestasi di bidang web programming, bahasa Inggris, dan matematika.", "Software Engineering student at SMK Negeri 3 Jember focused on UI/UX, visual analysis, and full-stack web development (PHP & Laravel). Strong academic record, Google Scholar-indexed research, and achievements in web programming, English, and mathematics."], ["Target studi: BSc Computer Science, University of Szeged (Stipendium Hungaricum).", "Study goal: BSc in Computer Science at the University of Szeged (Stipendium Hungaricum)."], ["2024 – 2027 (perkiraan lulus Mei 2027)", "2024–2027 (expected graduation: May 2027)"], ["Rekayasa Perangkat Lunak (Software Engineering), saat ini kelas 12. IPK kumulatif semester 1–5: 86,50 / 100; rata-rata semester 5: 91,88.", "Software Engineering, currently in Grade 12. Cumulative GPA for semesters 1–5: 86.50 / 100; Semester 5 average: 91.88."], ["Pendidikan sebelumnya", "Previous Education"], ["Pendidikan menengah pertama.", "Junior high school education."], ["Matematika", "Mathematics"], ["Bahasa Inggris", "English"], ["Rata-rata Semester 5", "Semester 5 Average"], ["Transkrip Nilai Resmi Semester 1–5", "Official Academic Transcript, Semesters 1–5"], ["IPK kumulatif 86,50 / 100. NISN dan tanggal lahir disamarkan.", "Cumulative GPA: 86.50 / 100. National student ID and birth date are obscured."], ["Riset tren dan konten visual serta evaluasi performa konten digital untuk memperkuat strategi desain dan engagement.", "Researched visual trends and content, and evaluated digital content performance to strengthen design strategy and engagement."], ["Berkolaborasi dengan tim software engineering merancang antarmuka (UI/UX) aplikasi yang estetis sekaligus optimal secara teknis.", "Collaborated with software engineers to design application interfaces (UI/UX) that are polished and technically effective."], ["2025 – Sekarang", "2025 – Present"], ["Proyek sekolah", "School Project"], ["Memimpin agensi digital yang menyediakan layanan pengembangan website, manajemen proyek, serta strategi komunikasi dan visual produk untuk klien.", "Led a digital agency providing website development, project management, and product communication and visual strategy for clients."], ["Merancang antarmuka dan mengembangkan frontend website pelacak emisi karbon harian siswa untuk meningkatkan kesadaran lingkungan di sekolah.", "Designed the interface and developed the frontend for a student daily carbon tracker to raise environmental awareness at school."], ["Bendahara Kelas", "Class Treasurer"], ["Aplikasi web presensi digital dengan antarmuka yang inovatif, fungsional, dan estetis.", "A digital attendance web app with an innovative, functional, and polished interface."], ["Pelacak emisi karbon harian siswa: kalkulator, modul edukasi, dan papan peringkat.", "Student daily carbon tracker with a calculator, learning modules, and a leaderboard."], ["Situs portofolio pribadi.", "Personal portfolio website."], ["Situs profil kafe.", "Cafe profile website."], ["Juara 1 Web Programming", "1st Place in Web Programming"], ["EPIM-TI · Politeknik Negeri Jember (JTI) · 2026", "EPIM-TI · Politeknik Negeri Jember (JTI) · 2026"], ["Tim Smart Attendance, SMK Negeri 3 Jember.", "Smart Attendance Team, SMK Negeri 3 Jember."], ["Juara 2 English Olympiad", "2nd Place in the English Olympiad"], ["BIG SMK Jatim Cup 3 · Seleksi Kabupaten Jember · 26 Sept 2026", "BIG SMK Jatim Cup 3 · Jember Regency Selection · Sep 26, 2026"], ["MGMP Bahasa Inggris SMK Jatim bersama FIB Universitas Brawijaya.", "East Java Vocational English Teachers Association with the Faculty of Cultural Studies, Universitas Brawijaya."], ["Juara 1 Nasional Bahasa Inggris", "1st Place Nationally in English"], ["Pemuda Sains Indonesia #2 · IYFEST · 9 Maret 2025", "Pemuda Sains Indonesia #2 · IYFEST · March 9, 2025"], ["Medali Emas, predikat A+.", "Gold Medal, A+ rating."], ["Harapan 2 Nasional Matematika", "2nd Runner-Up Nationally in Mathematics"], ["Listening 4,5 · Reading 7,0 · Writing 7,5 · Speaking 6,0. Simulasi, berlaku 6 bulan.", "Listening 4.5 · Reading 7.0 · Writing 7.5 · Speaking 6.0. Practice test, valid for 6 months."], ["Pelatihan Bahasa Inggris CEFR: Peringkat 5", "CEFR English Training: 5th Place"], ["JEAPCO · IJOSSH · 16–20 Juni 2025", "JEAPCO · IJOSSH · June 16–20, 2025"], ["Nilai 148 dari 195.", "Score: 148 out of 195."], ["Peserta Lomba Debat Bahasa Inggris Tingkat Nasional", "National English Debate Contest Participant"], ["Perempuan Inovasi GENerasi AI (2026): pelatihan intensif integrasi AI untuk pemecahan masalah digital dan kepemimpinan teknologi", "Women Innovating the AI Generation (2026): intensive training in AI for digital problem-solving and technology leadership"], ["Terindeks Google Scholar · 5 sitasi.", "Indexed by Google Scholar · 5 citations."], ["Desain", "Design"], ["Analisis", "Analysis"], ["Pengembangan", "Development"], ["Bahasa", "Language"], ["Riset Tren & Konten", "Trend & Content Research"], ["Manajemen Proyek", "Project Management"], ["Minat", "Interests"], ["Ringkasan", "Summary"], ["Pendidikan", "Education"], ["Pengalaman", "Experience"], ["Proyek", "Projects"], ["Prestasi & Sertifikat", "Awards & Certificates"], ["Penghargaan & pelatihan lainnya", "Other Awards & Training"], ["Publikasi", "Publications"], ["Keahlian & Bahasa", "Skills & Languages"], ["Lihat di GitHub →", "View on GitHub →"], ["KLIK KARTU UNTUK MEMBALIK", "CLICK A CARD TO FLIP IT"], ["1ST PLACE · WEB PROGRAMMING", "1ST PLACE · WEB PROGRAMMING"], ["Penghargaan atas perancangan antarmuka web presensi digital yang inovatif, fungsional & estetis.", "Awarded for designing an innovative, functional, and polished digital attendance web interface."], ["Juara 1 Web Programming — EPIM-TI (2026)", "1st Place in Web Programming — EPIM-TI (2026)"], ["Juara 2 English Olympiad (Jember Regency)", "2nd Place in the English Olympiad (Jember Regency)"], ["Seleksi Tingkat Kabupaten Jember bekerja sama dengan Fakultas Ilmu Budaya Universitas Brawijaya (Sept 2026).", "Jember Regency selection in collaboration with the Faculty of Cultural Studies, Universitas Brawijaya (Sep 2026)."], ["Medali Emas Nasional Bahasa Inggris — IYFEST", "National English Gold Medal — IYFEST"], ["Juara 1 Tingkat Nasional Bidang Bahasa Inggris jenjang SMA/SMK/MA Sederajat (Jakarta, 8–9 Maret 2025).", "1st Place nationally in English for senior high and vocational school students (Jakarta, March 8–9, 2025)."], ["Harapan 2 Nasional · Matematika", "2nd Runner-Up Nationally · Mathematics"], ["Pelatihan Bahasa Inggris CEFR — Peringkat 5 (148/195)", "CEFR English Training — 5th Place (148/195)"], ["Transkrip Nilai Semester 1–5 (IPK 86,50)", "Academic Transcript, Semesters 1–5 (GPA 86.50)"], ["ALL IMAGES BELOW ARE PHOTOS/SCANS OF", "ALL IMAGES BELOW ARE PHOTOS/SCANS OF"], ["Language", "Language"], ["Portofolio 3D Interaktif", "3D Interactive Spatial Portfolio"], ["Pameran Portofolio · 2026", "PORTFOLIO SHOWCASE · 2026"], ["Jember, Indonesia", "JEMBER, INDONESIA"], ["Rekayasa Perangkat Lunak (RPL) · SMKN 3 Jember", "Software Engineering (RPL) · SMKN 3 Jember"], ["Siswi tingkat akhir Rekayasa Perangkat Lunak SMKN 3 Jember · Juara 1 EPIM-TI Web Programming · Peraih Medali Emas Bahasa Inggris Nasional", "Final-year Software Engineering (RPL) at SMKN 3 Jember · 1st Place EPIM-TI Web Programming · National English Gold Medalist"], ["Jember, Indonesia", "Jember, ID"], ["· Portofolio & Arsip", "· Portfolio & Archive"], ["Cuplikan Karya", "Showreel"], ["Label Keterangan", "Label"], ["Mode malam", "Night mode"], ["Siang / Malam", "Day / Night"], ["Teman Studio", "Studio Companion"], ["01 · DEMO LANGSUNG SMART ATTENDANCE", "01 · SMART ATTENDANCE LIVE DEMO"], ["01 · JUARA 1 EPIM-TI POLIJE", "01 · 1ST PLACE EPIM-TI POLIJE"], ["02 · FULL-STACK LARAVEL & PHP", "02 · FULL-STACK LARAVEL & PHP"], ["Laravel · PHP · MySQL · Papan Peringkat Pengguna", "Laravel · PHP · MySQL · User Leaderboard"], ["03 · WEB RESPONSIF & UI/UX", "03 · RESPONSIVE WEB & UI/UX"], ["Katalog Menu & Arsip Rekayasa Perangkat Lunak", "Menu Showcase & Software Engineering Archive"], ["Repositori Waecicu-Cafe ↗", "Waecicu-Cafe Repo ↗"], ["Repositori Portofolio-Avniela ↗", "Portofolio-Avniela Repo ↗"], ["Pameran Teknologi & Alur Kerja AI", "TECHNICAL STACK & AI WORKFLOW SHOWCASE"], ["BAB 01 · FULL-STACK & ALUR KERJA AI", "CHAPTER 01 · FULL-STACK & AI WORKFLOW"], ["01 · BAHASA PEMROGRAMAN & FRAMEWORK", "01 · LANGUAGES & FRAMEWORKS"], ["PHP, Laravel & Inti Web", "PHP, Laravel & Web Core"], ["02 · PERANGKAT & BASIS DATA", "02 · TOOLS & DATABASE"], ["03 · UI/UX & ALUR KERJA AI", "03 · UI/UX & AI WORKFLOW"], ["04 · RISET & PENULISAN", "04 · RESEARCH & WRITING"], ["Simulasi IELTS & Bahasa", "LANGUAGES & IELTS SIMULATION"], ["Band keseluruhan 6.5 (Writing 7.5 · Reading 7.0 · Speaking 6.0 · Listening 4.5)", "Overall Band 6.5 (Writing 7.5 · Reading 7.0 · Speaking 6.0 · Listening 4.5)"], ["Penghargaan, Olimpiade & Sertifikat Terverifikasi", "HONORS, AWARDS & VERIFIED CERTIFICATES"], ["JUARA 1 · WEB PROGRAMMING", "1ST PLACE · WEB PROGRAMMING"], ["JUARA 2 KABUPATEN · ENGLISH", "2ND PLACE · JEMBER REGENCY · ENGLISH"], ["MEDALI EMAS NASIONAL · A+", "NATIONAL GOLD MEDAL · A+"], ["HARAPAN 2 NASIONAL · MATEMATIKA", "2ND RUNNER-UP NATIONALLY · MATHEMATICS"], ["CEFR · PERINGKAT 5", "CEFR · 5TH PLACE"], ["BUKTI AKADEMIK · TRANSKRIP", "ACADEMIC RECORD · TRANSCRIPT"], ["IJOSSH (2024) · 5 Sitasi", "IJOSSH (2024) · 5 Citations"], ["· IPK SMKN 3 Jember:", "· GPA at SMKN 3 Jember:"], ["Arsip Sertifikat & Penghargaan Resmi", "OFFICIAL CERTIFICATE & AWARD ARCHIVE"], ["Studio Foto Instan", "INSTANT STUDIO PHOTOBOOTH"], ["Kredensial Akademik & Kontak", "CONNECT & ACADEMIC CREDENTIALS"], ["JEMBER · 35MM", "JEMBER · 35MM"], ["Sertifikat Juara 1 EPIM-TI Polije", "1st Place EPIM-TI Polije Certificate"], ["Sertifikat BIG SMK Jatim Cup 3", "BIG SMK Jatim Cup 3 Certificate"], ["Piagam Medali Emas IYFEST 2025", "IYFEST 2025 Gold Medal Award"], ["Sertifikat IELTS Simulation LKP TEXAS Jember", "LKP TEXAS Jember IELTS Simulation Certificate"], ["Medali Emas Matematika — IYFEST", "Mathematics Gold Medal — IYFEST"], ["Pelatihan Bahasa Inggris CEFR — JEAPCO–IJOSSH", "CEFR English Training — JEAPCO–IJOSSH"], ["Writing 7.5 · Reading 7.0 · Speaking 6.0 · Listening 4.5 (Nov 2025) & Skor CEFR 148/195 (Juni 2025).", "Writing 7.5 · Reading 7.0 · Speaking 6.0 · Listening 4.5 (Nov 2025) & CEFR Score 148/195 (June 2025)."], ["Medali Emas Matematika — IYFEST (Harapan 2 Nasional)", "Mathematics Gold Medal — IYFEST (2nd Runner-Up Nationally)"], ["Dengan bangga diberikan kepada:", "Proudly presented to:"], ["PROFIL FORMAL", "FORMAL PROFILE"], ["Hai! Aku Mochi 🐾 Klik buku di meja untuk baca CV Avniela.", "Hi! I’m Mochi 🐾 Select the book on the desk to read Avniela’s CV."], ["Coba klik monitor, ada karya-karya Avniela di sana 🖥️", "Try the monitor to see Avniela’s projects 🖥️"], ["Klik lampu untuk ganti suasana siang & malam 💡", "Select the lamp to switch between day and night 💡"], ["Mau foto? Kamera Polaroid-nya siap dipakai 📸", "Want a photo? The Polaroid camera is ready 📸"], ["Piala di kiri itu prestasi Avniela. Klik untuk lihat 🏆", "Those trophies on the left are Avniela’s awards. Select one to see more 🏆"], ["Halaman buku portofolio", "Portfolio book page"], ["Target: BSc Computer Science,", "Goal: BSc in Computer Science,"], ["JEAPCO & IJOSSH (Juni 2025) + IELTS Simulation Band 6.5", "JEAPCO & IJOSSH (June 2025) + IELTS Simulation Band 6.5"], ["IPK kumulatif (sem 1–5) / 100", "Cumulative GPA (semesters 1–5) / 100"], ["Juara 1 tingkat nasional", "1st Place nationally"], ["Juara 1 EPIM-TI · 2026", "1st Place, EPIM-TI · 2026"], ["• Software Engineering Management: 92.00", "• Manajemen Rekayasa Perangkat Lunak: 92.00"], ["• Informatics: 91.00", "• Informatika: 91.00"], ["• English: 87.00 (Semester 5: 95.00)", "• Bahasa Inggris: 87.00 (Semester 5: 95.00)"], ["• Mathematics: 86.40 (Semester 5: 90.00)", "• Matematika: 86.40 (Semester 5: 90.00)"], ["• Cumulative GPA (Sem 1–5): 86.50 / 100", "• IPK Kumulatif (Semester 1–5): 86.50 / 100"], ["Halaman 01 · Avniela Calista Novawan", "PAGE 01 · AVNIELA CALISTA NOVAWAN"], ["Halaman 02 · Avniela Calista Novawan", "PAGE 02 · AVNIELA CALISTA NOVAWAN"], ["Halaman 03 · Avniela Calista Novawan", "PAGE 03 · AVNIELA CALISTA NOVAWAN"], ["Halaman 04 · Avniela Calista Novawan", "PAGE 04 · AVNIELA CALISTA NOVAWAN"], ["Halaman 05 · Avniela Calista Novawan", "PAGE 05 · AVNIELA CALISTA NOVAWAN"], ["Halaman 06 · Avniela Calista Novawan", "PAGE 06 · AVNIELA CALISTA NOVAWAN"], ["Halaman 07 · Avniela Calista Novawan", "PAGE 07 · AVNIELA CALISTA NOVAWAN"], ["Halaman 08 · Avniela Calista Novawan", "PAGE 08 · AVNIELA CALISTA NOVAWAN"], ["ARSIP STUDIO · JEMBER, INDONESIA", "STUDIO ARCHIVE · JEMBER, INDONESIA"], ["ARSIP STUDIO", "STUDIO ARCHIVE"], ["Siswi tingkat akhir RPL di SMKN 3 Jember · Juara 1 EPIM-TI Pemrograman Web · Peraih Medali Emas Bahasa Inggris Nasional", "Final-year Software Engineering (RPL) at SMKN 3 Jember · 1st Place EPIM-TI Web Programming · National English Gold Medalist"], ["Mochi · Teman Studio", "Mochi · Studio Companion"], ["Avniela Calista Novawan — Portofolio 3D Interaktif", "Avniela Calista Novawan — 3D Interactive Spatial Portfolio"], ["HALAMAN 01 · AVNIELA CALISTA NOVAWAN", "PAGE 01 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 02 · AVNIELA CALISTA NOVAWAN", "PAGE 02 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 03 · AVNIELA CALISTA NOVAWAN", "PAGE 03 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 04 · AVNIELA CALISTA NOVAWAN", "PAGE 04 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 05 · AVNIELA CALISTA NOVAWAN", "PAGE 05 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 06 · AVNIELA CALISTA NOVAWAN", "PAGE 06 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 07 · AVNIELA CALISTA NOVAWAN", "PAGE 07 · AVNIELA CALISTA NOVAWAN"], ["HALAMAN 08 · AVNIELA CALISTA NOVAWAN", "PAGE 08 · AVNIELA CALISTA NOVAWAN"], ["JUARA 1 EPIM-TI POLIJE · 2026", "1ST PLACE · EPIM-TI POLIJE · 2026"], ["Kehadiran Digital Real-Time & Dasbor Analitik", "Real-Time Digital Presence & Analytics Dashboard"], ["Kalkulator, Modul Ramah Lingkungan & Papan Peringkat Siswa", "Calculator, Eco Modules & Student Leaderboard"], ["Akurasi Kehadiran", "ATTENDANCE ACCURACY"], ["Repositori GitHub", "GITHUB REPOSITORY"], ["Skor Lighthouse", "LIGHTHOUSE SCORE"], ["99.4% Terverifikasi", "99.4% Verified"], ["🔍 Detail", "🔍 Details"]];
+  pairs.push(...[["ARSIP STUDIO · JEMBER, INDONESIA", "STUDIO ARCHIVE · JEMBER, INDONESIA"], ["ARSIP STUDIO", "STUDIO ARCHIVE"], ["Portofolio SHOWCASE · 2026", "PORTFOLIO SHOWCASE · 2026"], ["Avniela’s Studio", "Avniela’s Studio"], ["Arsip Portofolio", "Portfolio Archive"], ["Cuplikan Karya", "Showreel"], ["Mochi · Teman Studio", "Mochi · Studio Companion"], ["⏸ Jeda", "⏸ Pause"], ["Profil GitHub ↗", "GitHub Profile ↗"], ["Aplikasi Web Smart Attendance", "Smart Attendance Web Application"], ["Papan Peringkat Pengguna", "User Leaderboard"], ["Waecicu Cafe & Portofolio Pengembang", "Waecicu Cafe & Developer Portfolio"], ["HTML5 · CSS3 · Navigasi Bersih & Tata Letak Visual", "HTML5 · CSS3 · Clean Navigation & Visual Layout"], ["Repositori Waecicu-Cafe ↗", "Waecicu-Cafe Repo ↗"], ["Repositori Portofolio-Avniela ↗", "Portofolio-Avniela Repo ↗"], ["Publikasi Akademik", "Academic Publication"], ["Arsip Sertifikat & Penghargaan Resmi", "OFFICIAL CERTIFICATE & AWARD ARCHIVE"], ["Studio Foto Instan", "INSTANT STUDIO PHOTOBOOTH"], ["Hubungi & Kredensial Akademik", "CONNECT & ACADEMIC CREDENTIALS"], ["Simulasi IELTS (6.5)", "IELTS Simulation (6.5)"], ["Bahasa Indonesia", "Indonesian"], ["Jember, Indonesia", "Jember, ID"], ["Pameran Portofolio · 2026", "PORTFOLIO SHOWCASE · 2026"], ["Siswi tingkat akhir RPL di SMKN 3 Jember · Juara 1 EPIM-TI Pemrograman Web · Peraih Medali Emas Bahasa Inggris Nasional", "Final-year Software Engineering (RPL) at SMKN 3 Jember · 1st Place EPIM-TI Web Programming · National English Gold Medalist"], ["Software Engineering (RPL) · SMKN 3 Jember", "Rekayasa Perangkat Lunak (RPL) · SMKN 3 Jember"], ["Akademik · 2026", "Academic · 2026"], ["Buka portofolio", "Open the portfolio"], ["GALERI PRESTASI & SERTIFIKAT TERJAMIN", "HONORS, AWARDS & VERIFIED CERTIFICATES"], ["2ND PLACE · JEMBER REGENCY · ENGLISH", "JUARA 2 KABUPATEN · ENGLISH"], ["2ND RUNNER-UP NATIONALLY · MATHEMATICS", "HARAPAN 2 NASIONAL · MATEMATIKA"], ["5TH PLACE", "PERINGKAT 5"], ["NATIONAL GOLD MEDAL", "MEDALI EMAS NASIONAL"], ["ACADEMIC RECORD · TRANSCRIPT", "BUKTI AKADEMIK · TRANSKRIP"], ["PROFILE & BACKGROUND", "Profil & Identitas"], ["PAGE 01 · AVNIELA CALISTA NOVAWAN", "HALAMAN 01 · AVNIELA CALISTA NOVAWAN"], ["PAGE 02 · AVNIELA CALISTA NOVAWAN", "HALAMAN 02 · AVNIELA CALISTA NOVAWAN"], ["PAGE 03 · AVNIELA CALISTA NOVAWAN", "HALAMAN 03 · AVNIELA CALISTA NOVAWAN"], ["PAGE 04 · AVNIELA CALISTA NOVAWAN", "HALAMAN 04 · AVNIELA CALISTA NOVAWAN"], ["PAGE 05 · AVNIELA CALISTA NOVAWAN", "HALAMAN 05 · AVNIELA CALISTA NOVAWAN"], ["PAGE 06 · AVNIELA CALISTA NOVAWAN", "HALAMAN 06 · AVNIELA CALISTA NOVAWAN"], ["PAGE 07 · AVNIELA CALISTA NOVAWAN", "HALAMAN 07 · AVNIELA CALISTA NOVAWAN"], ["PAGE 08 · AVNIELA CALISTA NOVAWAN", "HALAMAN 08 · AVNIELA CALISTA NOVAWAN"]]);
+  const idToEn = new Map(pairs.filter(([id, en]) => id !== en));
+  const enToId = new Map(pairs.filter(([id, en]) => id !== en).map(([id, en]) => [en, id]));
+  const storageKey = 'avniela-portfolio-language-v2';
+  let currentLanguage = 'en';
+  try { currentLanguage = localStorage.getItem(storageKey) === 'id' ? 'id' : 'en'; } catch (_) {}
+
+  const translatedAttributes = ['alt', 'aria-label', 'placeholder', 'title'];
+  const excludedSelector = 'script, style, [data-no-translate]';
+  const textRecords = new WeakMap();
+  const trackedTextNodes = new Set();
+  const attributeRecords = new WeakMap();
+  const trackedAttributeElements = new Set();
+
+  function localizeText(value, language = currentLanguage) {
+    const text = String(value ?? '');
+    if (idToEn.has(text)) return language === 'en' ? idToEn.get(text) : text;
+    if (enToId.has(text)) return language === 'id' ? enToId.get(text) : text;
+    return text;
+  }
+  function renderTextNode(node, record) {
+    const source = record.source;
+    const core = source.trim();
+    const leading = source.slice(0, source.length - source.trimStart().length);
+    const trailing = source.slice(source.trimEnd().length);
+    const output = leading + localizeText(core) + trailing;
+    record.applied = output;
+    if (node.nodeValue !== output) node.nodeValue = output;
+  }
+  function trackTextNode(node) {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    if (node.parentElement && node.parentElement.closest(excludedSelector)) return;
+    let record = textRecords.get(node);
+    if (!record) {
+      record = { source: node.nodeValue, applied: node.nodeValue };
+      textRecords.set(node, record);
+    } else if (node.nodeValue !== record.applied) {
+      record.source = node.nodeValue;
+    }
+    trackedTextNodes.add(node);
+    renderTextNode(node, record);
+  }
+  function trackElementAttributes(element) {
+    if (!element || element.nodeType !== Node.ELEMENT_NODE || element.matches(excludedSelector)) return;
+    let records = attributeRecords.get(element);
+    if (!records) {
+      records = new Map();
+      attributeRecords.set(element, records);
+    }
+    let hasTrackedAttribute = false;
+    for (const name of translatedAttributes) {
+      if (!element.hasAttribute(name)) continue;
+      hasTrackedAttribute = true;
+      const current = element.getAttribute(name);
+      let record = records.get(name);
+      if (!record) {
+        record = { source: current, applied: current };
+        records.set(name, record);
+      } else if (current !== record.applied) {
+        record.source = current;
+      }
+      const output = localizeText(record.source);
+      record.applied = output;
+      if (current !== output) element.setAttribute(name, output);
+    }
+    if (hasTrackedAttribute) trackedAttributeElements.add(element);
+  }
+  function localizeElement(element) {
+    if (!element || element.nodeType !== Node.ELEMENT_NODE || element.matches(excludedSelector)) return;
+    trackElementAttributes(element);
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (node.nodeType === Node.ELEMENT_NODE && node.matches(excludedSelector)) return NodeFilter.FILTER_REJECT;
+        if (node.nodeType === Node.TEXT_NODE && node.parentElement && node.parentElement.closest(excludedSelector)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === Node.TEXT_NODE) trackTextNode(node);
+      else trackElementAttributes(node);
+    }
+  }
+  function applyTrackedTranslations() {
+    for (const node of trackedTextNodes) {
+      if (!node.isConnected) { trackedTextNodes.delete(node); continue; }
+      const record = textRecords.get(node);
+      if (record) renderTextNode(node, record);
+    }
+    for (const element of trackedAttributeElements) {
+      if (!element.isConnected) { trackedAttributeElements.delete(element); continue; }
+      trackElementAttributes(element);
+    }
+  }
+  function syncLanguageControls() {
+    document.querySelectorAll('[data-language-option]').forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset.languageOption === currentLanguage ? 'true' : 'false');
+    });
+  }
+  let languageTransitionToken = 0;
+  function setSiteLanguage(language) {
+    const nextLanguage = language === 'id' ? 'id' : 'en';
+    if (nextLanguage === currentLanguage) { syncLanguageControls(); return; }
+    const token = ++languageTransitionToken;
+    currentLanguage = nextLanguage;
+    document.documentElement.lang = currentLanguage;
+    document.title = localizeText(document.title);
+    try { localStorage.setItem(storageKey, currentLanguage); } catch (_) {}
+    document.body.classList.add('language-switching');
+    window.setTimeout(() => {
+      if (token !== languageTransitionToken) return;
+      applyTrackedTranslations();
+      syncLanguageControls();
+      window.dispatchEvent(new CustomEvent('portfolio:language-change', { detail: { language: currentLanguage } }));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (token === languageTransitionToken) document.body.classList.remove('language-switching');
+      }));
+    }, 150);
+  }
+  window.setSiteLanguage = setSiteLanguage;
+  window.localizePortfolioText = localizeText;
+
+  if (window.CanvasRenderingContext2D) {
+    const nativeFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function () {
+      const args = Array.from(arguments);
+      args[0] = localizeText(args[0]);
+      return nativeFillText.apply(this, args);
+    };
+  }
+
+  document.documentElement.lang = currentLanguage;
+  document.title = localizeText(document.title);
+  localizeElement(document.body);
+  syncLanguageControls();
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'attributes') trackElementAttributes(record.target);
+      for (const node of record.addedNodes || []) {
+        if (node.nodeType === Node.TEXT_NODE) trackTextNode(node);
+        else if (node.nodeType === Node.ELEMENT_NODE) localizeElement(node);
+      }
+    }
+    for (const node of trackedTextNodes) if (!node.isConnected) trackedTextNodes.delete(node);
+    for (const element of trackedAttributeElements) if (!element.isConnected) trackedAttributeElements.delete(element);
+  });
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: translatedAttributes });
+})();
+</script>
+
   <script>
     /* =========================================================================
        1. CORE STATE, METADATA & GLOBAL VARIABLES
@@ -1921,6 +2146,17 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
     monitorGroup.add(monChassis);
 
     const monitorScreenMat = new THREE.MeshBasicMaterial({ map: buildMonitorTexture(0) });
+    let monitorTextureRefreshToken = 0;
+    window.addEventListener('portfolio:language-change', () => {
+      const token = ++monitorTextureRefreshToken;
+      requestAnimationFrame(() => {
+        if (token !== monitorTextureRefreshToken) return;
+        const oldTexture = monitorScreenMat.map;
+        monitorScreenMat.map = buildMonitorTexture(activeMonitorProject);
+        monitorScreenMat.needsUpdate = true;
+        if (oldTexture) oldTexture.dispose();
+      });
+    });
     const monitorScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.18, 1.32), monitorScreenMat);
     monitorScreenMesh.position.set(0, 1.05, -0.018);
     monitorGroup.add(monitorScreenMesh);
@@ -2810,19 +3046,20 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       const pos = sheet.geo.attributes.position.array;
       const orig = sheet.origPositions;
       const angle = p * Math.PI;
-      // Lengkungan melengkung halus (parabolic arch) saat lembar terangkat
       const arch = Math.sin(angle);
-      const curlAmp = arch * 0.28;
+      // Ujung kertas tertinggal mengikuti arah & kecepatan balik; sampul lebih kaku
+      const soft = sheet.index === 0 ? 0.45 : 1.8;
+      const bend = (sheet.bend || 0) * soft * arch;
+      if (!sheet.halfZ) sheet.halfZ = Math.max(...orig.filter((_, i) => i % 3 === 2).map(Math.abs)) || 1;
 
       for (let idx = 0; idx < pos.length; idx += 3) {
         const ox = orig[idx];
         const oz = orig[idx + 2];
-        const u = ox / BOOK_W;
-
-        // Efek gelombang kertas dari pangkal ke ujung halaman
-        const wave = Math.sin(u * Math.PI) * curlAmp * 1.35;
-        const localAngle = Math.max(0, angle - wave);
-        const lift = Math.sin(u * Math.PI) * curlAmp + arch * 0.045;
+        const u = Math.max(0, Math.min(1, ox / BOOK_W));
+        // Sudut bawah terangkat sedikit lebih dulu, seperti halaman ditarik tangan
+        const corner = 1 + 0.35 * (oz / sheet.halfZ);
+        const localAngle = Math.max(0, Math.min(Math.PI, angle - bend * corner * Math.pow(u, 1.5) / 1.6));
+        const lift = Math.sin(u * Math.PI) * arch * 0.07 + arch * 0.045;
 
         pos[idx] = Math.cos(localAngle) * ox;
         pos[idx + 1] = Math.sin(localAngle) * ox + lift;
@@ -2858,13 +3095,13 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         if (dest !== wasDest) {
           // Membuka: lembar paling bawah dulu. Menutup: lembar paling atas (di kiri) dulu.
           const rank = opening ? (i - prev) : (prev - 1 - i);
-          delay = Math.max(0, rank) * 0.1;
+          delay = Math.max(0, rank) * 0.14;
         }
         gsap.to(sh, {
           targetProgress: dest,
-          duration: 0.85,
+          duration: 1.3,
           delay,
-          ease: 'power3.inOut',
+          ease: 'sine.inOut',
           overwrite: true
         });
       });
@@ -2941,6 +3178,35 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       document.getElementById('reader-title').textContent = SHEET_LABELS[i] || 'Buku Portofolio';
     }
 
+    let bookTextureRebuildToken = 0;
+    function rebuildBookTexturesGradually() {
+      const token = ++bookTextureRebuildToken;
+      let pageIndex = 0;
+      const totalPages = bookSheets.length * 2;
+      const scheduleNextPage = (callback) => {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout: 350 });
+        else window.setTimeout(callback, 120);
+      };
+      const rebuildNextPage = () => {
+        if (token !== bookTextureRebuildToken) return;
+        if (pageIndex >= totalPages) {
+          if (document.getElementById('reader-overlay').classList.contains('is-active')) renderReader();
+          return;
+        }
+        const sheetIndex = Math.floor(pageIndex / 2);
+        const isBack = pageIndex % 2 === 1;
+        const sheet = bookSheets[sheetIndex];
+        const material = isBack ? sheet.backMat : sheet.frontMat;
+        const oldTexture = material.map;
+        material.map = createBookPageTexture(sheetIndex, isBack);
+        material.needsUpdate = true;
+        if (oldTexture) oldTexture.dispose();
+        pageIndex++;
+        scheduleNextPage(rebuildNextPage);
+      };
+      scheduleNextPage(rebuildNextPage);
+    }
+    window.addEventListener('portfolio:language-change', rebuildBookTexturesGradually);
     function openReaderOverlay() {
       renderReader();
       document.getElementById('reader-overlay').classList.add('is-active');
@@ -3812,6 +4078,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
     function triggerMascotGreeting(message, bounce = false) {
       if (!mochiBubbleEl || !message) return;
+      message = window.localizePortfolioText(message);
       const seq = ++mochiBubbleSeq;
       const chars = Array.from(message);
       clearTimeout(window.__mochiTimer);
@@ -4070,8 +4337,8 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       document.getElementById('opening-clock').textContent = `00:${String(sec).padStart(2, '0')} / 00:04`;
 
       // Kurva transisi C2-smooth untuk pendekatan kamera, pembukaan banyak lembar, dan selam masuk
-      const zoomApproach = smootherstep(0.0, 2.35, openingElapsed);
-      const pageDive = smootherstep(2.65, 4.0, openingElapsed);
+      const zoomApproach = smootherstep(0.0, 3.2, openingElapsed);
+      const pageDive = smootherstep(2.0, 4.0, openingElapsed);
 
       // 1. Sampul depan terbuka penuh dengan lembut
       if (bookSheets[0]) {
@@ -4273,8 +4540,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       });
 
       bookSheets.forEach(sh => {
-        if (Math.abs(sh.progress - sh.targetProgress) > 0.0005) {
-          sh.progress += (sh.targetProgress - sh.progress) * (1 - Math.exp(-dt * 14));
+        if (Math.abs(sh.progress - sh.targetProgress) > 0.0005 || Math.abs(sh.bend || 0) > 0.002) {
+          const before = sh.progress;
+          sh.progress += (sh.targetProgress - sh.progress) * (1 - Math.exp(-dt * 10));
+          const speed = Math.max(-1, Math.min(1, (sh.progress - before) / Math.max(dt, 0.001) * 1.6));
+          sh.bend = (sh.bend || 0) + (speed - (sh.bend || 0)) * (1 - Math.exp(-dt * 7));
           deformSheetMesh(sh, sh.progress);
         }
       });
@@ -4502,106 +4772,346 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       trayPlate.castShadow = true;
       trayGroup.add(trayPlate);
 
-      // 7 Thin White-Grey Architectural 3D Letter Tiles ("Avniela") + Soft Grey Dot (".")
-      const LETTERS = ['A', 'v', 'n', 'i', 'e', 'l', 'a'];
+      // Soft porcelain 3D letters styled to match Mochi.
+      const LETTERS = ['A', 'v', 'n', '\u0131', 'e', 'l', 'a']; // i tanpa titik, titiknya diganti hati
       const letterTiles = [];
+      const glyphScale = 0.0027;
+      const letterGap = 0.19;
+      const glyphCanvasWidth = 512;
+      const glyphCanvasHeight = 384;
+      const glyphBaseline = 330;
 
-      function createTileFaceTexture(char) {
-        const c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 320;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#FCFBF9';
-        ctx.fillRect(0, 0, 256, 320);
+      function simplifyOpenContour(points, tolerance) {
+        if (points.length <= 3) return points;
+        const keep = new Uint8Array(points.length);
+        keep[0] = 1;
+        keep[points.length - 1] = 1;
+        const pending = [[0, points.length - 1]];
+        const toleranceSq = tolerance * tolerance;
 
-        ctx.strokeStyle = 'rgba(28, 25, 23, 0.09)';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(10, 10, 236, 300);
+        while (pending.length) {
+          const [first, last] = pending.pop();
+          const a = points[first];
+          const b = points[last];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const lengthSq = dx * dx + dy * dy;
+          let farthest = toleranceSq;
+          let farthestIndex = -1;
 
-        ctx.fillStyle = '#1C1917';
-        ctx.font = '600 176px "Newsreader", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(char, 128, 166);
+          for (let i = first + 1; i < last; i++) {
+            const point = points[i];
+            const t = lengthSq ? Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSq)) : 0;
+            const px = a.x + t * dx;
+            const py = a.y + t * dy;
+            const distSq = (point.x - px) ** 2 + (point.y - py) ** 2;
+            if (distSq > farthest) {
+              farthest = distSq;
+              farthestIndex = i;
+            }
+          }
 
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
+          if (farthestIndex !== -1) {
+            keep[farthestIndex] = 1;
+            pending.push([first, farthestIndex], [farthestIndex, last]);
+          }
+        }
+
+        return points.filter((_, index) => keep[index]);
       }
 
-      const tileSideMat = new THREE.MeshStandardMaterial({ color: '#E8E6E1', roughness: 0.42, metalness: 0.08 });
-      const tileW = 0.56;
-      const tileH = 0.72;
-      const tileDepth = 0.032;
+      function simplifyClosedContour(points, tolerance) {
+        if (points.length < 8) return points;
+        let farthestFromStart = 0;
+        let maxDistance = -1;
+        for (let i = 1; i < points.length; i++) {
+          const dx = points[i].x - points[0].x;
+          const dy = points[i].y - points[0].y;
+          const distance = dx * dx + dy * dy;
+          if (distance > maxDistance) {
+            maxDistance = distance;
+            farthestFromStart = i;
+          }
+        }
 
-      LETTERS.forEach((ch, idx) => {
-        const tileGroup = new THREE.Group();
-        const shape = new THREE.Shape();
-        const r = 0.07;
-        const hw = tileW / 2 - r;
-        const hh = tileH / 2 - r;
-        shape.absarc(-hw, -hh, r, Math.PI, Math.PI * 1.5, false);
-        shape.absarc(hw, -hh, r, Math.PI * 1.5, 0, false);
-        shape.absarc(hw, hh, r, 0, Math.PI * 0.5, false);
-        shape.absarc(-hw, hh, r, Math.PI * 0.5, Math.PI, false);
+        let opposite = 0;
+        maxDistance = -1;
+        for (let i = 0; i < points.length; i++) {
+          const dx = points[i].x - points[farthestFromStart].x;
+          const dy = points[i].y - points[farthestFromStart].y;
+          const distance = dx * dx + dy * dy;
+          if (distance > maxDistance) {
+            maxDistance = distance;
+            opposite = i;
+          }
+        }
 
-        const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
-          depth: tileDepth,
-          bevelEnabled: true,
-          bevelSegments: 2,
-          steps: 1,
-          bevelSize: 0.004,
-          bevelThickness: 0.004
+        function arcBetween(from, to) {
+          const arc = [points[from]];
+          let index = (from + 1) % points.length;
+          while (index !== to) {
+            arc.push(points[index]);
+            index = (index + 1) % points.length;
+          }
+          arc.push(points[to]);
+          return arc;
+        }
+
+        const firstArc = simplifyOpenContour(arcBetween(farthestFromStart, opposite), tolerance);
+        const secondArc = simplifyOpenContour(arcBetween(opposite, farthestFromStart), tolerance);
+        return firstArc.slice(0, -1).concat(secondArc.slice(0, -1));
+      }
+
+      function pointInContour(point, contour) {
+        let inside = false;
+        for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) {
+          const a = contour[i];
+          const b = contour[j];
+          const crosses = ((a.y > point.y) !== (b.y > point.y)) &&
+            (point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x);
+          if (crosses) inside = !inside;
+        }
+        return inside;
+      }
+
+      function createGlyphShape(char) {
+        const canvas = document.createElement('canvas');
+        canvas.width = glyphCanvasWidth;
+        canvas.height = glyphCanvasHeight;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '400 285px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(char, glyphCanvasWidth / 2, glyphBaseline);
+        const advance = ctx.measureText(char).width * glyphScale;
+        const alpha = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const ink = (x, y) => x >= 0 && x < canvas.width && y >= 0 && y < canvas.height &&
+          alpha[(y * canvas.width + x) * 4 + 3] > 96;
+        const edges = [];
+        const edgesByStart = new Map();
+
+        function addEdge(x1, y1, x2, y2, direction) {
+          const edge = { x1, y1, x2, y2, direction, used: false };
+          const key = `${x1},${y1}`;
+          if (!edgesByStart.has(key)) edgesByStart.set(key, []);
+          edgesByStart.get(key).push(edge);
+          edges.push(edge);
+        }
+
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            if (!ink(x, y)) continue;
+            if (!ink(x, y - 1)) addEdge(x, y, x + 1, y, 0);
+            if (!ink(x + 1, y)) addEdge(x + 1, y, x + 1, y + 1, 1);
+            if (!ink(x, y + 1)) addEdge(x + 1, y + 1, x, y + 1, 2);
+            if (!ink(x - 1, y)) addEdge(x, y + 1, x, y, 3);
+          }
+        }
+
+        const contours = [];
+        const turnOrder = [1, 0, 3, 2];
+        for (const firstEdge of edges) {
+          if (firstEdge.used) continue;
+          const startX = firstEdge.x1;
+          const startY = firstEdge.y1;
+          const points = [{ x: startX, y: startY }];
+          let edge = firstEdge;
+          let closed = false;
+          let guard = 0;
+
+          while (edge && !edge.used && guard++ <= edges.length) {
+            edge.used = true;
+            if (edge.x2 === startX && edge.y2 === startY) {
+              closed = true;
+              break;
+            }
+            points.push({ x: edge.x2, y: edge.y2 });
+            const candidates = (edgesByStart.get(`${edge.x2},${edge.y2}`) || []).filter((candidate) => !candidate.used);
+            const incomingDirection = edge.direction;
+            edge = null;
+            for (const turn of turnOrder) {
+              edge = candidates.find((candidate) => candidate.direction === (incomingDirection + turn + 4) % 4);
+              if (edge) break;
+            }
+          }
+
+          if (!closed || points.length < 8) continue;
+          const simplified = simplifyClosedContour(points, 1.1);
+          let area = 0;
+          for (let i = 0; i < simplified.length; i++) {
+            const a = simplified[i];
+            const b = simplified[(i + 1) % simplified.length];
+            area += a.x * b.y - b.x * a.y;
+          }
+          if (Math.abs(area) > 12) contours.push({ points: simplified, area: area / 2 });
+        }
+
+        const outerContours = contours.filter((contour) => contour.area > 0);
+        const holeContours = contours.filter((contour) => contour.area < 0);
+        const glyphShapes = outerContours.map((contour) => {
+          const points = contour.points.map((point) => new THREE.Vector2(
+            (point.x - glyphCanvasWidth / 2) * glyphScale,
+            (glyphBaseline - point.y) * glyphScale
+          ));
+          if (!THREE.ShapeUtils.isClockWise(points)) points.reverse();
+          const shape = new THREE.Shape();
+          shape.moveTo(points[0].x, points[0].y);
+          for (let i = 1; i < points.length; i++) shape.lineTo(points[i].x, points[i].y);
+          shape.closePath();
+          return { contour, shape };
         });
-        extrudeGeo.center();
 
-        const tileMesh = new THREE.Mesh(extrudeGeo, tileSideMat);
-        tileMesh.castShadow = true;
-        tileMesh.receiveShadow = true;
-        tileGroup.add(tileMesh);
+        holeContours.forEach((hole) => {
+          const owner = glyphShapes
+            .filter(({ contour }) => pointInContour(hole.points[0], contour.points))
+            .sort((a, b) => Math.abs(a.contour.area) - Math.abs(b.contour.area))[0];
+          if (!owner) return;
+          const points = hole.points.map((point) => new THREE.Vector2(
+            (point.x - glyphCanvasWidth / 2) * glyphScale,
+            (glyphBaseline - point.y) * glyphScale
+          ));
+          if (THREE.ShapeUtils.isClockWise(points)) points.reverse();
+          const path = new THREE.Path();
+          path.moveTo(points[0].x, points[0].y);
+          for (let i = 1; i < points.length; i++) path.lineTo(points[i].x, points[i].y);
+          path.closePath();
+          owner.shape.holes.push(path);
+        });
 
-        const facePlane = new THREE.Mesh(
-          new THREE.PlaneGeometry(tileW - 0.025, tileH - 0.025),
-          new THREE.MeshBasicMaterial({ map: createTileFaceTexture(ch) })
-        );
-        facePlane.position.z = tileDepth / 2 + 0.005;
-        tileGroup.add(facePlane);
+        return { shapes: glyphShapes.map(({ shape }) => shape), advance };
+      }
 
-        const basePedestal = new THREE.Mesh(
-          new THREE.BoxGeometry(tileW * 0.78, 0.012, 0.065),
-          softGreyTrimMat
-        );
-        basePedestal.position.y = -tileH / 2 - 0.006;
-        tileGroup.add(basePedestal);
+      const glyphs = LETTERS.map((char) => createGlyphShape(char));
+      const nameWidth = glyphs.reduce((total, glyph) => total + glyph.advance, 0) + letterGap * (LETTERS.length - 1);
+      const nameStartX = -0.14 - nameWidth / 2;
+      let nextLetterX = nameStartX;
+      const letterSideMat = new THREE.MeshStandardMaterial({ color: '#BDA878', roughness: 0.25, metalness: 0.5 });
+      const letterFaceMat = new THREE.MeshStandardMaterial({ color: '#F3EEE5', roughness: 0.24, metalness: 0.04 });
+      const letterExtrudeDepth = 0.14;
 
-        const targetX = -2.18 + idx * 0.68;
-        const targetY = tileH / 2 + 0.012;
+      // Variasi di tiap huruf: antena, tunas, wajah, hati, bunga, topi pesta, bintang
+      const toyMat = (color, glow) => new THREE.MeshStandardMaterial({ color, roughness: 0.3, emissive: glow ? color : '#000000', emissiveIntensity: glow ? 0.35 : 0 });
+      function starShape(points, outer, inner) {
+        const sh = new THREE.Shape();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 ? inner : outer;
+          const a = Math.PI / 2 + i * Math.PI / points;
+          i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        return sh;
+      }
+      const flat = (shape) => new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3 });
+      function decorateLetter(group, idx, bb) {
+        const cx = (bb.min.x + bb.max.x) / 2, top = bb.max.y, w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y;
+        const out = { eyes: [], spin: null, cy: (bb.min.y + bb.max.y) / 2 };
+        const add = (geo, mat, x, y, z = 0) => {
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(x, y, z);
+          m.castShadow = true;
+          group.add(m);
+          return m;
+        };
+        const ball = (r, color, x, y, z, glow) => add(new THREE.SphereGeometry(r, 18, 18), toyMat(color, glow), x, y, z);
+        if (idx === 0) {
+          add(new THREE.CylinderGeometry(0.014, 0.014, 0.17, 10), toyMat('#3A3340'), cx, top + 0.08);
+          ball(0.055, '#FFD45C', cx, top + 0.19, 0, true);
+        } else if (idx === 1) {
+          const x = cx + w * 0.27;
+          add(new THREE.CylinderGeometry(0.012, 0.012, 0.11, 8), toyMat('#3E8F63'), x, top + 0.05);
+          [-1, 1].forEach(d => {
+            const leaf = ball(0.065, '#6CC98B', x + d * 0.055, top + 0.12, 0);
+            leaf.scale.set(1, 0.5, 0.35);
+            leaf.rotation.z = d * 0.5;
+          });
+        } else if (idx === 2) {
+          [-1, 1].forEach(d => {
+            const eye = ball(0.032, '#2B2430', cx + d * w * 0.17, top - h * 0.2, 0.11);
+            const shine = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 8), toyMat('#FFFFFF', true));
+            shine.position.set(0.01, 0.012, 0.028);
+            eye.add(shine);
+            out.eyes.push(eye);
+            ball(0.028, '#FF8FA3', cx + d * w * 0.29, top - h * 0.31, 0.1).scale.set(1.3, 0.7, 0.4);
+          });
+        } else if (idx === 3) {
+          const heart = new THREE.Shape();
+          heart.moveTo(0, -0.085);
+          heart.bezierCurveTo(-0.14, 0.005, -0.075, 0.12, 0, 0.045);
+          heart.bezierCurveTo(0.075, 0.12, 0.14, 0.005, 0, -0.085);
+          out.spin = add(flat(heart), toyMat('#FF5C7A', true), cx, top + 0.15, -0.02);
+          out.sway = true;
+        } else if (idx === 4) {
+          const fx = cx + w * 0.27, fy = top - 0.02;
+          for (let i = 0; i < 5; i++) {
+            const a = i * Math.PI * 0.4;
+            ball(0.042, '#FFFFFF', fx + Math.cos(a) * 0.055, fy + Math.sin(a) * 0.055, 0.11).scale.z = 0.4;
+          }
+          ball(0.033, '#FFC24B', fx, fy, 0.13);
+        } else if (idx === 5) {
+          add(new THREE.ConeGeometry(0.09, 0.19, 24), toyMat('#5AA9E6'), cx, top + 0.08).rotation.z = -0.18;
+          ball(0.035, '#FFD45C', cx + 0.02, top + 0.19, 0, true);
+        } else {
+          out.spin = add(flat(starShape(4, 0.11, 0.035)), toyMat('#FFC24B', true), bb.max.x, top + 0.08);
+        }
+        return out;
+      }
+
+      LETTERS.forEach((char, idx) => {
+        const glyph = glyphs[idx];
+        const letterGroup = new THREE.Group();
+        const geometry = new THREE.ExtrudeGeometry(glyph.shapes, {
+          depth: letterExtrudeDepth,
+          bevelEnabled: true,
+          bevelSegments: 5,
+          steps: 1,
+          bevelSize: 0.016,
+          bevelThickness: 0.018,
+          curveSegments: 4
+        });
+        geometry.translate(0, 0, -letterExtrudeDepth / 2);
+
+        const palette = ['#FF7A6B', '#FFC24B', '#4FBF9F', '#5AA9E6', '#A98BE0', '#FF8FB1', '#F28C45'];
+        const faceMat = new THREE.MeshStandardMaterial({ color: palette[idx], roughness: 0.28, metalness: 0.02 });
+        const sideMat = faceMat.clone();
+        sideMat.color.multiplyScalar(0.72);
+        const letterMesh = new THREE.Mesh(geometry, [faceMat, sideMat]);
+        letterMesh.rotation.set(0.035, 0.10, 0);
+        letterMesh.castShadow = true;
+        letterMesh.receiveShadow = true;
+        letterGroup.add(letterMesh);
+        geometry.computeBoundingBox();
+        const extra = decorateLetter(letterGroup, idx, geometry.boundingBox);
+
+        const targetX = nextLetterX + glyph.advance / 2;
+        nextLetterX += glyph.advance + letterGap;
+        const targetY = 0.025;
         const stackX = (idx - 3) * 0.12;
         const stackY = 0.08 + (idx % 2) * 0.05;
         const stackZ = ((idx % 3) - 1) * 0.03;
 
-        tileGroup.position.set(stackX, stackY, stackZ);
-        tileGroup.scale.setScalar(0.32);
-        tileGroup.rotation.z = (idx - 3) * -0.05;
-        trayGroup.add(tileGroup);
+        letterGroup.position.set(stackX, stackY, stackZ);
+        letterGroup.scale.setScalar(0.32);
+        letterGroup.rotation.z = (idx - 3) * -0.05;
+        trayGroup.add(letterGroup);
 
         letterTiles.push({
-          group: tileGroup,
+          group: letterGroup,
           targetX,
           targetY,
           targetZ: 0,
           stackX,
           stackY,
           stackZ,
+          ...extra,
           landed: false
         });
       });
-
       const accentDot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.068, 24, 24),
-        new THREE.MeshStandardMaterial({ color: '#DCDAD4', roughness: 0.35, metalness: 0.15 })
+        flat(starShape(5, 0.09, 0.045)),
+        accentTerracottaMat
       );
-      accentDot.position.set(2.42, 0.068, 0.02);
+      accentDot.position.set(nameStartX + nameWidth + 0.15, 0.05, 0.05);
       accentDot.scale.setScalar(0);
       accentDot.castShadow = true;
       lScene.add(accentDot);
@@ -4680,6 +5190,28 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
             lScene.add(t.group);
             t.group.position.copy(worldPos);
 
+            if (idx === 4) {
+              const from = t.group.position.clone();
+              const flip = { p: 0 };
+              gsap.to(t.group.scale, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.4)' });
+              t.group.rotation.set(0, 0, 0);
+              gsap.to(flip, {
+                p: 1, duration: 0.95, ease: 'power1.inOut',
+                onUpdate: () => {
+                  const p = flip.p, a = -Math.PI * 2 * p;
+                  // putar pada titik tengah huruf, bukan di alasnya
+                  t.group.rotation.z = a;
+                  t.group.position.set(
+                    from.x + (t.targetX - from.x) * p + t.cy * Math.sin(a),
+                    from.y + (t.targetY - from.y) * p + Math.sin(Math.PI * p) * 0.7 + t.cy * (1 - Math.cos(a)),
+                    from.z + (t.targetZ - from.z) * p
+                  );
+                },
+                onComplete: () => { t.landed = true; }
+              });
+              return;
+            }
+
             gsap.to(t.group.position, { x: t.targetX, z: t.targetZ, duration: 0.44, ease: 'power2.out' });
 
             gsap.timeline()
@@ -4699,8 +5231,11 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         tl.to(trayGroup.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.18, onComplete: () => { trayGroup.visible = false; } }, 0.95);
 
         tl.to(accentDot.scale, { x: 1, y: 1, z: 1, duration: 0.32, ease: 'elastic.out(1, 0.55)' }, 1.25);
+        document.getElementById('title-intro').classList.remove('show');
+        tl.call(() => document.getElementById('title-intro').classList.add('show'), null, 2.05);
+        tl.to({}, { duration: 1.6 }, 2.4);
 
-        tl.to(mochiLoaderGroup.position, { x: 3.12, z: 0.05, duration: 0.52, ease: 'power2.inOut' }, 1.15);
+        tl.to(mochiLoaderGroup.position, { x: nameStartX + nameWidth + 1.0, z: 0.05, duration: 0.52, ease: 'power2.inOut' }, 1.15);
         tl.to(mochiLoaderGroup.rotation, { y: -0.22, duration: 0.35, ease: 'power2.out' }, 1.5);
         tl.to(leftArmPivot.rotation, { x: -0.2, z: -0.25, duration: 0.25 }, 1.55);
         tl.to(rightArmPivot.rotation, { x: -2.4, z: 0.35, duration: 0.25 }, 1.55);
@@ -4727,7 +5262,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         requestAnimationFrame(renderLoaderFrame);
         const elapsed = lClock.getElapsedTime();
 
-        const isMovingHorizontally = mochiLoaderGroup.position.x > -4.4 && mochiLoaderGroup.position.x < 3.05;
+        const isMovingHorizontally = mochiLoaderGroup.position.x > -4.4 && mochiLoaderGroup.position.x < nameStartX + nameWidth + 0.93;
         if (isMovingHorizontally) {
           const stride = Math.sin(elapsed * 26);
           leftFoot.position.z = 0.04 + stride * 0.13;
@@ -4751,13 +5286,21 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 
         letterTiles.forEach((t, idx) => {
           if (t.landed) {
-            t.group.position.y = t.targetY + Math.sin(elapsed * 2.4 + idx * 0.55) * 0.01;
+            // Gelombang lompat bergantian dengan efek kenyal
+            const phase = (((elapsed - idx * 0.11) % 2.2) + 2.2) % 2.2;
+            const hop = phase < 0.45 ? Math.sin(phase / 0.45 * Math.PI) : 0;
+            t.group.position.y = t.targetY + hop * 0.06;
+            t.group.scale.set(1 - hop * 0.02, 1 + hop * 0.03, 1);
+            t.group.rotation.z = 0;
+            const blink = elapsed % 1.9 < 0.13 ? 0.15 : 1;
+            t.eyes.forEach(eye => { eye.scale.y = blink; });
+            if (t.spin) t.spin.rotation.set(0, t.sway ? Math.sin(elapsed * 3) * 0.5 : 0, t.sway ? 0 : elapsed * 2);
           }
         });
 
         // Jarak kamera menyesuaikan lebar layar agar tulisan "Avniela." + Mochi selalu terlihat utuh
         const lVf = THREE.MathUtils.degToRad(lCamera.fov);
-        const dist = Math.max(8.2, 7.6 / (2 * Math.tan(lVf / 2) * lCamera.aspect));
+        const dist = Math.max(8.2, 8.4 / (2 * Math.tan(lVf / 2) * lCamera.aspect));
         const targetCamX = Math.sin(camYaw) * dist + normalizedMouse.x * 0.22;
         const targetCamY = 0.45 + Math.sin(camPitch) * dist;
         const targetCamZ = Math.cos(camYaw) * Math.cos(camPitch) * dist;
@@ -4768,6 +5311,12 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
         lCamera.lookAt(lCamLookAt);
 
         lRenderer.render(lScene, lCamera);
+        const titleEl = document.getElementById('title-intro');
+        if (titleEl) {
+          const anchor = new THREE.Vector3(-0.14, 0.84, 0).project(lCamera);
+          titleEl.style.left = ((anchor.x + 1) * 50) + '%';
+          titleEl.style.top = ((1 - anchor.y) * 50) + '%';
+        }
       }
 
       renderLoaderFrame();
@@ -4790,7 +5339,12 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
       animate();
 
       let loader3D = null;
-      loader3D = initModern3DPreloader(() => {
+      // Tunggu font huruf siap (maks 1,5 detik) sebelum huruf 3D dibentuk
+      const fontReady = Promise.race([
+        document.fonts ? document.fonts.load('400 285px "Bagel Fat One"', 'Avn\u0131ela').catch(() => {}) : Promise.resolve(),
+        new Promise(r => setTimeout(r, 1500))
+      ]);
+      fontReady.then(() => { loader3D = initModern3DPreloader(() => {
         setTimeout(() => {
           const pre = document.getElementById('preloader');
           pre.classList.add('is-exiting');
@@ -4801,8 +5355,50 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
             if (loader3D) loader3D.dispose();
           }, 850);
         }, 280);
-      });
+      }); });
     };
   </script>
+<style>
+  /* Ajakan membuka portofolio */
+  #pf-cta { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border: 0; border-radius: 999px; background: #1C1917; color: #FAF7F0; text-align: left; cursor: pointer; box-shadow: 0 14px 34px rgba(28,25,23,.28); opacity: 0; visibility: hidden; transform: translateY(16px); transition: .5s cubic-bezier(.16,1,.3,1); }
+  #pf-cta.on { opacity: 1; visibility: visible; transform: none; }
+  #pf-cta i { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg,#FF8FB1,#FFC24B); font-style: normal; }
+  #pf-cta i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #FF8FB1; animation: pfPing 1.8s ease-out infinite; }
+  #pf-cta.seen i::after { display: none; }
+  #pf-cta b { display: block; font-size: 13px; }
+  #pf-cta small { display: block; font-size: 11px; opacity: .72; }
+  @keyframes pfPing { from { transform: scale(1); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
+
+  /* Tampilan portofolio yang lebih modern */
+  #fp-bar { position: absolute; top: 58px; left: 0; height: 3px; width: 100%; z-index: 4; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg,#FF8FB1,#FFC24B,#4FBF9F,#5AA9E6); }
+  #formal-profile #fp-scroll { background: radial-gradient(600px 420px at 8% 8%, rgba(255,143,177,.16), transparent 70%), radial-gradient(640px 460px at 92% 16%, rgba(90,169,230,.15), transparent 70%); }
+  #formal-profile .fp-name { letter-spacing: -.025em; font-size: clamp(44px, 7.4vw, 86px); }
+  #formal-profile .fp-name em { background: linear-gradient(100deg,#D4577F,#B86B35); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+  #formal-profile :is(.fp-card, .fp-stat) { border-radius: 22px; box-shadow: 0 8px 24px rgba(60,40,20,.06); }
+  #formal-profile .fp-card:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(60,40,20,.14); }
+  #formal-profile .fp-h { font-size: clamp(30px, 4vw, 42px); }
+  #formal-profile .fp-sec { padding-top: 70px; }
+  @media (max-width: 640px) { #pf-cta small { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #pf-cta i::after { animation: none; } }
+  @media print { #pf-cta, #fp-bar { display: none !important; } }
+</style>
+<button id="pf-cta" type="button"><i>📄</i><span><b>Lihat Portofolio Lengkap</b><small>Proyek, prestasi, dan sertifikat</small></span></button>
+<script>
+  (() => {
+    const cta = document.getElementById('pf-cta');
+    cta.addEventListener('click', () => { cta.classList.add('seen'); openFormalProfile(); });
+    const root = document.getElementById('formal-profile');
+    const bar = document.createElement('div');
+    bar.id = 'fp-bar';
+    root.appendChild(bar);
+    const sc = document.getElementById('fp-scroll');
+    sc.addEventListener('scroll', () => { bar.style.transform = `scaleX(${sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)})`; }, { passive: true });
+    // Tombol hanya muncul di studio, setelah pembukaan selesai
+    setInterval(() => {
+      const busy = !isIntroComplete || isOpeningActive || isBookMode || document.querySelector('.fluid-overlay.is-active');
+      cta.classList.toggle('on', !busy);
+    }, 400);
+  })();
+</script>
 </body>
 </html>

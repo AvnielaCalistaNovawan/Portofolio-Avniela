@@ -1325,7 +1325,7 @@
       <div class="fp-brand">✦ Profil Formal</div>
       <nav id="fp-nav"></nav>
       <button class="fp-btn" onclick="window.print()">🖨 Cetak / PDF</button>
-      <button class="fp-btn" onclick="closeFormalProfile()" aria-label="Tutup">✕</button>
+      <button class="fp-btn" onclick="closeFormalProfile()" aria-label="Tutup">← Studio</button>
     </header>
     <div id="fp-scroll">
       <div class="fp-wrap">
@@ -5489,6 +5489,7 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
 </script>
 <style>
   #guide { display: none; }
+  #guide[hidden] { display: none !important; }
   @media (max-width: 700px) and (orientation: portrait) {
     #guide { display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 45; padding: 24px; background: rgba(250,247,240,.35); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
     #guide > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; width: min(300px, 100%); padding: 20px 16px; border: 1px solid var(--glass-border); border-radius: 22px; background: var(--bg-elevated, #FAF7F0); color: var(--text-primary); font-size: 13.5px; text-align: center; box-shadow: 0 18px 44px rgba(60,40,20,.18); }
@@ -5504,26 +5505,36 @@ const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)')
   (() => {
     const box = document.getElementById('guide'), text = box.querySelector('span'), main = box.querySelector('.main'), alt = box.querySelector('.alt');
     const el = document.documentElement, canFull = !!el.requestFullscreen;
-    let step = 1;
+    let step = 1, calm = 0;
     const copy = {
-      id: [['Mau tampilan lebih luas? Miringkan HP.', canFull ? 'Layar penuh' : 'Oke', 'Tetap tegak'], ['👆 Ketuk benda di meja untuk melihat isinya', 'Lihat portofolio →', 'Mengerti']],
-      en: [['Want a wider view? Rotate your phone.', canFull ? 'Full screen' : 'OK', 'Stay upright'], ['👆 Tap the objects on the desk to explore', 'View portfolio →', 'Got it']]
+      id: [['Mau tampilan lebih luas? Miringkan HP.', canFull ? 'Layar penuh' : 'Oke', 'Tetap tegak'], ['Mau lihat yang mana?', 'Jelajahi studio', 'Profil lengkap']],
+      en: [['Want a wider view? Rotate your phone.', canFull ? 'Full screen' : 'OK', 'Stay upright'], ['Where to start?', 'Explore studio', 'Full profile']]
     };
     main.onclick = async () => {
       if (step === 1) {
         step = 2;
         if (canFull) { try { await el.requestFullscreen(); await screen.orientation.lock('landscape'); } catch (e) {} }
-      } else { step = 3; openFormalProfile(); }
+      } else { step = 3; }
     };
-    alt.onclick = () => { step++; };
+    alt.onclick = () => { if (++step === 3) openFormalProfile(); };
     setInterval(() => {
       const ready = step < 3 && isIntroComplete && !isOpeningActive && !isBookMode && !document.querySelector('.fluid-overlay.is-active');
-      box.hidden = !ready;
-      if (!ready) return;
+      calm = ready ? calm + 1 : 0;
+      box.hidden = calm < 4;
+      if (box.hidden) return;
       const t = copy[document.body.dataset.ui === 'id' ? 'id' : 'en'][step - 1];
       if (text.textContent !== t[0]) [text.textContent, main.textContent, alt.textContent] = t;
     }, 300);
   })();
 </script>
+<style>
+  /* Profil lengkap tampil sebagai panel, studio tetap terlihat di belakangnya */
+  @media screen {
+    #formal-profile.fp-root { inset: 5vh 6vw; border-radius: 24px; border: 1px solid var(--glass-border); box-shadow: 0 0 0 100vmax rgba(28,25,23,.38); }
+  }
+  @media screen and (max-width: 700px) {
+    #formal-profile.fp-root { inset: 72px 8px 8px; border-radius: 20px; }
+  }
+</style>
 </body>
 </html>
